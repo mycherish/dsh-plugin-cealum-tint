@@ -13,7 +13,7 @@
     "url": "https://github.com/mycherish/dsh-plugin-cealum-tint/issues"
   },
   "type": "module",
-  "icon": "./icon.svg",
+  "icon": "./icon.jpg",
   "engines": {
     "node": "^22.19.0 || >=24.0.0"
   },
@@ -34,7 +34,7 @@
     "./client": "./client.js",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.jpg"
   },
   "dsh": {
     "bundle": {
@@ -57,7 +57,7 @@
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
-    "icon.svg",
+    "icon.jpg",
     "docs",
     "README.md",
     "README.zh.md",
