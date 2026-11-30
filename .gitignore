@@ -7,3 +7,5 @@ client.js
 .DS_Store
 coverage/
 .memsearch/
+# 发布作业工作痕迹（tarball 副本 / release notes 草稿 / awesome 条目副本）：权威副本在 npm、GitHub Releases 与 awesome PR
+distribution/
