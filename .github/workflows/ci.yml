@@ -1,0 +1,52 @@
+# 持续集成：构建 + 类型检查 + 单元测试 + 格式检查 + 发布产物断言
+#
+# 覆盖 package.json 的 engines 范围（^22.19.0 || >=24.0.0），22.x 与 24.x 双矩阵。
+# 发布前的最后一道门是 `npm run prepublishOnly`（verify + verify:pack），CI 跑同一套。
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+# 同一分支上的新推送取消旧运行，避免排队堆积
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify · node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22.x", "24.x"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      # npm ci 会触发 prepare 钩子 → esbuild 打包出 index.js / client.js
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Build, typecheck and test
+        run: npm run verify
+
+      # 只在 22.x 上跑一次：断言 tarball 含必需文件且不泄漏源码
+      - name: Assert published package contents
+        if: matrix.node == '22.x'
+        run: npm run verify:pack

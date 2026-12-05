@@ -66,12 +66,13 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "prepare": "node scripts/build.mjs",
-    "prepublishOnly": "npm run verify",
+    "prepublishOnly": "npm run verify && npm run verify:pack",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\" \"package.json\" \"cordis.patch.yml\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\" \"package.json\" \"cordis.patch.yml\"",
-    "verify": "node scripts/build.mjs && tsc --noEmit -p tsconfig.json && vitest run"
+    "verify": "node scripts/build.mjs && tsc --noEmit -p tsconfig.json && vitest run",
+    "verify:pack": "node scripts/assert-package.mjs"
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "^3.19.0"
