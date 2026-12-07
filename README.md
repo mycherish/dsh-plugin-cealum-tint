@@ -22,7 +22,7 @@ been opened once in DeepSeek Harness before the first CLI install.
 
 ```sh
 dsh plugin --profile desktop add \
-  https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.3/dsh-plugin-cealum-tint-0.1.0-rc.3.tgz
+  https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.4/dsh-plugin-cealum-tint-0.1.0-rc.4.tgz
 ```
 
 Prefer a local file? Download the `.tgz` from
@@ -33,7 +33,7 @@ point the command at it. The GUI route works too: **Plugins ▸ Add plugin**.
 
 ```sh
 dsh plugin --profile desktop add \
-  'git+https://github.com/mycherish/dsh-plugin-cealum-tint.git#v0.1.0-rc.3'
+  'git+https://github.com/mycherish/dsh-plugin-cealum-tint.git#v0.1.0-rc.4'
 ```
 
 pnpm 10 blocks dependency build scripts, and this git tree builds
@@ -60,7 +60,7 @@ prebuilt files.
 
 ```sh
 dsh plugin --profile desktop add dsh-plugin-cealum-tint                # latest
-dsh plugin --profile desktop add dsh-plugin-cealum-tint@0.1.0-rc.3    # pinned
+dsh plugin --profile desktop add dsh-plugin-cealum-tint@0.1.0-rc.4    # pinned
 ```
 
 The package is a pre-release; `latest` tracks the newest rc until 1.0.
@@ -79,7 +79,7 @@ way; the tarball route always wins on speed):
 
 ```sh
 dsh plugin --profile desktop add \
-  https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.3/dsh-plugin-cealum-tint-0.1.0-rc.3.tgz
+  https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.4/dsh-plugin-cealum-tint-0.1.0-rc.4.tgz
 ```
 
 ### Uninstall

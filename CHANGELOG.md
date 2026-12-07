@@ -5,6 +5,23 @@ Cealum Tint（云岫着色）—— 为 DeepSeek Harness 的用户气泡换色�
 版本采用 npm 预发布语义；1.0.0 前接口可能调整。
 All versions are npm pre-releases; expect API changes before 1.0.0.
 
+## [0.1.0-rc.4] — 2026-12-07
+
+输入区着色与设置页可用性。Composer tinting, and a settings page you can actually use.
+
+- **输入区独立配色**：新增 volatile 字段 `inputMode`（`off` / `follow` / `custom`）与 `inputColor`，输入框与已发送气泡彻底解耦；默认 `follow` 让既有配置行为不变。
+  The composer gets its own colour: new volatile fields `inputMode` (off / follow / custom) and `inputColor`; the default `follow` keeps existing configs behaving exactly as before.
+- **按主题强度洗色**：浅色 14%、深色 28%（描边 30% / 45%）。同一 alpha 叠在近黑输入底上亮度差不足 1%，等于没有效果。
+  Per-theme wash strength (14% light / 28% dark; stroke 30% / 45%) — one alpha over a near-black input fill moves it by under one percent of luminance.
+- **修复：光标恢复系统色**。此前光标取用户色，在深色输入底上仅 1.88:1（低于非文本 3:1 底线），打字难以跟随。
+  Fixed: the text caret is back on the system colour — the user hue fell to 1.88:1 on the dark input surface, below the 3:1 non-text floor.
+- **设置页首屏可调性**：预览同时展示气泡与输入框（输入框样本复用 `data-composer-card` 标记，与真实输入区永不分叉）；预览吸顶；按「消息气泡 / 输入框」分组；顶部一行状态摘要，恢复默认移入状态行。
+  Settings page: the preview now shows both the bubble and the composer (the sample reuses the `data-composer-card` marker, so it can never drift from the real input card), sticks while scrolling, groups controls into Bubbles / Composer, and puts a one-line summary plus Restore-defaults at the top.
+- **CI**：GitHub Actions 质量门禁（node 22/24 双矩阵：build + `tsc` + 92 用例 + prettier + `npm pack` 清单断言），`prepublishOnly` 串联同一套。
+  CI: a GitHub Actions gate on node 22/24 (build, `tsc`, 92 tests, prettier, package-manifest assertions), mirrored by `prepublishOnly`.
+
+验证 / Verified: 92/92 tests · `tsc --noEmit` strict · prettier clean · `npm pack` 清单断言通过。
+
 ## [0.1.0-rc.3] — 2026-11-27
 
 分发工程修复版。Distribution-engineering fix.

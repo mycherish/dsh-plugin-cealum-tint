@@ -20,7 +20,7 @@ git 渠道需要 `PATH` 上有 [pnpm](https://pnpm.io) ≥ 10（多数 DSH 环�
 
 ```sh
 dsh plugin --profile desktop add \
-  https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.3/dsh-plugin-cealum-tint-0.1.0-rc.3.tgz
+  https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.4/dsh-plugin-cealum-tint-0.1.0-rc.4.tgz
 ```
 
 也可以从 [Releases](https://github.com/mycherish/dsh-plugin-cealum-tint/releases)
@@ -30,7 +30,7 @@ dsh plugin --profile desktop add \
 
 ```sh
 dsh plugin --profile desktop add \
-  'git+https://github.com/mycherish/dsh-plugin-cealum-tint.git#v0.1.0-rc.3'
+  'git+https://github.com/mycherish/dsh-plugin-cealum-tint.git#v0.1.0-rc.4'
 ```
 
 pnpm 10 会拦截依赖构建脚本，而本仓库源码树要在 `prepare` 步骤构建
@@ -55,7 +55,7 @@ pnpm 10.26 端到端实测：第二次运行会拉源码、经 `prepare` 构建�
 
 ```sh
 dsh plugin --profile desktop add dsh-plugin-cealum-tint                # 最新
-dsh plugin --profile desktop add dsh-plugin-cealum-tint@0.1.0-rc.3    # 固定版本
+dsh plugin --profile desktop add dsh-plugin-cealum-tint@0.1.0-rc.4    # 固定版本
 ```
 
 npm 包当前为预发布状态；1.0 前 `latest` 跟随最新 rc。重跑同一条命令即原地升级。
@@ -71,7 +71,7 @@ npm 包当前为预发布状态；1.0 前 `latest` 跟随最新 rc。重跑同�
 
 ```sh
 dsh plugin --profile desktop add \
-  https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.3/dsh-plugin-cealum-tint-0.1.0-rc.3.tgz
+  https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.4/dsh-plugin-cealum-tint-0.1.0-rc.4.tgz
 ```
 
 ### 卸载
