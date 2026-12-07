@@ -9,3 +9,6 @@ coverage/
 .memsearch/
 # 发布作业工作痕迹（tarball 副本 / release notes 草稿 / awesome 条目副本）：权威副本在 npm、GitHub Releases 与 awesome PR
 distribution/
+
+# 工具把 SQLite 的 :memory: 当路径写出的会话缓存垃圾（多个工作区都会出现）
+:memory:.ses
