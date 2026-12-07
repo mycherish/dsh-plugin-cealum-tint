@@ -12,6 +12,10 @@ describe('owned stylesheets', () => {
   })
 
   it('scopes every selector in the section sheet under the plugin prefix', () => {
+    // A `body[data-ds-dark-theme]` qualifier narrows a rule to the plugin's own
+    // elements in the dark theme — it never styles the body itself, and the
+    // composer sheet already inverts its wash the same way.
+    const themePrefix = 'body[data-ds-dark-theme] '
     const selectors = SECTION_CSS.split('}')
       .map((rule) => rule.split('{')[0]?.trim() ?? '')
       .filter((selector) => selector.length > 0)
@@ -20,7 +24,10 @@ describe('owned stylesheets', () => {
       const scoped = selector
         .split(',')
         .map((part) => part.trim())
-        .every((part) => part.startsWith(`.${CSS_PREFIX}`) || part.startsWith(`.${CSS_PREFIX}:`))
+        .every((part) => {
+          const bare = part.startsWith(themePrefix) ? part.slice(themePrefix.length) : part
+          return bare.startsWith(`.${CSS_PREFIX}`)
+        })
       expect(scoped, `selector must be plugin-prefixed: ${selector}`).toBe(true)
     }
   })

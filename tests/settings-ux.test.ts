@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { SECTION_CSS } from '../src/client/style-tag.ts'
+import { INPUT_TINT_WASH_ALPHA, INPUT_TINT_WASH_ALPHA_DARK } from '../src/shared/protocol.ts'
 
 /** One declaration block of the section sheet, by exact selector. */
 function rule(selector: string): string {
@@ -61,5 +62,55 @@ describe('settings page preview', () => {
     const stage = source.indexOf('cealum-tint-preview-stage')
     expect(source.indexOf('<MessagePreview', stage)).toBeGreaterThan(stage)
     expect(source.indexOf('<ComposerPreview', stage)).toBeGreaterThan(stage)
+  })
+})
+
+/**
+ * Batch 3: choosing a composer colour must not require understanding hex.
+ *
+ * The composer used to expose nothing but a text field, and because its tint is
+ * a translucent wash over the host's own input fill, a hand-typed colour could
+ * easily land on "no visible change". These contracts lock the point-and-click
+ * path and the truthfulness of the chips that advertise it.
+ */
+describe('composer colour choices', () => {
+  /** The settings page source, read once per assertion group. */
+  const page = (): string =>
+    readFileSync(join(__dirname, '../src/client/settings-page.tsx'), 'utf8')
+
+  it('offers the shared presets in the composer card', () => {
+    // Same five names the bubble card uses, so a user meets one palette page-wide.
+    expect(page()).toContain("t('inputTint.presets')")
+    expect(page()).toContain('kind="wash"')
+  })
+
+  it('marks a preset as chosen when it is exactly what is stored', () => {
+    expect(page()).toContain('view.inputColor === preset.hex')
+  })
+
+  it('drops the active preset when the bubble colour goes custom', () => {
+    // The hex field hides behind an explicit "other" choice instead of always
+    // sitting on the page: the first thing you see is colours you can click.
+    expect(page()).toContain('view.preset === CUSTOM_PRESET_ID &&')
+    expect(page()).toContain("t('color.other')")
+  })
+
+  it('paints a composer chip exactly like the composer card', () => {
+    // Same host token, same translucent overlay, same per-theme strength — a
+    // chip that showed the raw hex would promise a colour the composer never
+    // renders.
+    const chip = rule('.cealum-tint-washchip')
+    expect(chip).toContain('background-color:var(--dsw-specific-input-major)')
+    expect(chip).toContain('var(--cealum-tint-swatch-rgb)')
+    expect(chip).toContain(`rgba(var(--cealum-tint-swatch-rgb),${INPUT_TINT_WASH_ALPHA})`)
+    const dark = rule('body[data-ds-dark-theme] .cealum-tint-washchip')
+    expect(dark).toContain(`rgba(var(--cealum-tint-swatch-rgb),${INPUT_TINT_WASH_ALPHA_DARK})`)
+  })
+
+  it('centres the chosen tick inside every chip', () => {
+    // A tick renders in the chip; without centring it sits in a corner.
+    const chip = rule('.cealum-tint-swatchchip')
+    expect(chip).toContain('align-items:center')
+    expect(chip).toContain('justify-content:center')
   })
 })

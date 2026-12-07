@@ -215,7 +215,10 @@ saved settings to `deep-green`.
   dark theme gets a stronger mix (the same alpha over a near-black fill is
   invisible), and turning it off restores the host's tokens exactly. The text
   caret is deliberately left alone: a custom hue there fell to 1.88:1 on the
-  dark input and made typing hard to follow.
+  dark input and made typing hard to follow. Choosing **Custom** offers the same
+  five swatches as the bubble card — each chip drawn as the wash the composer
+  really renders, not the raw hex — plus a one-click copy of the bubble colour;
+  the hex field stays there for exact values.
 - **Live preview** rendered with the same `div[data-message-bubble]` seam the
   chat uses, so what you see is what the conversation gets.
 - **Switch off** at any time to restore native bubbles — the stylesheet's

@@ -11,7 +11,7 @@
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type * as React from 'react'
-import { contrastGrade, contrastRatio } from '../shared/contrast.ts'
+import { autoTextColor, contrastGrade, contrastRatio } from '../shared/contrast.ts'
 import { CUSTOM_PRESET_ID, PRESETS } from '../shared/presets.ts'
 import { parseHex } from '../shared/hex.ts'
 import type { InputMode } from '../shared/protocol.ts'
@@ -102,6 +102,49 @@ function ColorField(props: {
 }
 
 const HEX_CLASS_STYLES = { width: '100%' } as const
+
+/**
+ * One colour chip in a choice grid, with a tick on the current pick.
+ *
+ * A `solid` chip *is* the colour it offers — that is what a bubble renders. A
+ * `wash` chip composites the composer's translucent overlay over the host input
+ * fill instead, so clicking it cannot promise a colour the composer never
+ * paints; the theme's own strength is applied by the stylesheet, not here.
+ * @param props - chip kind, colour, localised name, and selection state.
+ * @returns the swatch button.
+ */
+function Swatch(props: {
+  kind: 'solid' | 'wash'
+  hex: string
+  name: string
+  pressed: boolean
+  onPick: () => void
+}): React.ReactElement {
+  const { kind, hex, name, pressed, onPick } = props
+  const channels = kind === 'wash' ? parseHex(hex) : null
+  const chipStyle =
+    channels === null
+      ? { backgroundColor: hex, color: autoTextColor(hex) }
+      : ({
+          '--cealum-tint-swatch-rgb': `${channels.r}, ${channels.g}, ${channels.b}`,
+        } as React.CSSProperties)
+  return (
+    <button type="button" className="cealum-tint-swatch" aria-pressed={pressed} onClick={onPick}>
+      <span
+        className={
+          channels === null
+            ? 'cealum-tint-swatchchip'
+            : 'cealum-tint-swatchchip cealum-tint-washchip'
+        }
+        style={chipStyle}
+        aria-hidden="true"
+      >
+        {pressed ? '✓' : ''}
+      </span>
+      <span className="cealum-tint-swatchname">{name}</span>
+    </button>
+  )
+}
 
 /**
  * The settings page body.
@@ -198,43 +241,39 @@ export function SettingsSection(props: SectionProps): React.ReactElement {
         <span className="cealum-tint-rowtitle">{t('presets.label')}</span>
         <div className="cealum-tint-presets" role="group" aria-label={t('presets.label')}>
           {PRESETS.map((preset) => (
-            <button
+            <Swatch
               key={preset.id}
-              type="button"
-              className="cealum-tint-swatch"
-              aria-pressed={view.preset === preset.id}
-              onClick={() => patch({ preset: preset.id })}
-            >
-              <span className="cealum-tint-swatchchip" style={{ backgroundColor: preset.hex }} />
-              <span className="cealum-tint-swatchname">
-                {t(`preset.${preset.id}` as CealumTintKey)}
-              </span>
-            </button>
+              kind="solid"
+              hex={preset.hex}
+              name={t(`preset.${preset.id}` as CealumTintKey)}
+              pressed={view.preset === preset.id}
+              onPick={() => patch({ preset: preset.id })}
+            />
           ))}
-          <button
-            type="button"
-            className="cealum-tint-swatch"
-            aria-pressed={view.preset === CUSTOM_PRESET_ID}
-            onClick={() => patch({ preset: CUSTOM_PRESET_ID })}
-          >
-            <span className="cealum-tint-swatchchip" style={chipStyle}>
-              {''}
-            </span>
-            <span className="cealum-tint-swatchname">{t('custom.label')}</span>
-          </button>
+          <Swatch
+            kind="solid"
+            hex={view.bubbleColor}
+            name={t('color.other')}
+            pressed={view.preset === CUSTOM_PRESET_ID}
+            onPick={() => patch({ preset: CUSTOM_PRESET_ID })}
+          />
         </div>
 
-        <div className="cealum-tint-rowlabel">
-          <span className="cealum-tint-rowtitle">{t('custom.label')}</span>
-          <span className="cealum-tint-rowhint">{t('custom.hint')}</span>
-        </div>
-        <ColorField
-          value={view.bubbleColor}
-          label={t('custom.label')}
-          pickerLabel={t('custom.picker')}
-          invalidText={t('custom.invalid')}
-          onCommit={(hex) => patch({ bubbleColor: hex })}
-        />
+        {view.preset === CUSTOM_PRESET_ID && (
+          <>
+            <div className="cealum-tint-rowlabel">
+              <span className="cealum-tint-rowtitle">{t('custom.label')}</span>
+              <span className="cealum-tint-rowhint">{t('custom.hint')}</span>
+            </div>
+            <ColorField
+              value={view.bubbleColor}
+              label={t('custom.label')}
+              pickerLabel={t('custom.picker')}
+              invalidText={t('custom.invalid')}
+              onCommit={(hex) => patch({ bubbleColor: hex })}
+            />
+          </>
+        )}
       </div>
 
       <div className="cealum-tint-card">
@@ -324,13 +363,38 @@ export function SettingsSection(props: SectionProps): React.ReactElement {
           </div>
         )}
         {view.inputMode === 'custom' && (
-          <ColorField
-            value={view.inputColor}
-            label={t('inputTint.custom')}
-            pickerLabel={t('custom.picker')}
-            invalidText={t('custom.invalid')}
-            onCommit={(hex) => patch({ inputColor: hex })}
-          />
+          <>
+            <div className="cealum-tint-presets" role="group" aria-label={t('inputTint.presets')}>
+              {PRESETS.map((preset) => (
+                <Swatch
+                  key={preset.id}
+                  kind="wash"
+                  hex={preset.hex}
+                  name={t(`preset.${preset.id}` as CealumTintKey)}
+                  pressed={view.inputColor === preset.hex}
+                  onPick={() => patch({ inputColor: preset.hex })}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              className="cealum-tint-quicklink"
+              onClick={() => patch({ inputColor: view.bubbleColor })}
+            >
+              {t('inputTint.useBubble')}
+            </button>
+            <div className="cealum-tint-rowlabel">
+              <span className="cealum-tint-rowtitle">{t('custom.label')}</span>
+              <span className="cealum-tint-rowhint">{t('custom.hint')}</span>
+            </div>
+            <ColorField
+              value={view.inputColor}
+              label={t('inputTint.custom')}
+              pickerLabel={t('custom.picker')}
+              invalidText={t('custom.invalid')}
+              onCommit={(hex) => patch({ inputColor: hex })}
+            />
+          </>
         )}
       </div>
     </div>

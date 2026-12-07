@@ -8,7 +8,14 @@
  * crashed client half (`removeOwnedStyles` in `dsh-client-modules`), so the
  * markers below are both documentation and the cleanup contract.
  */
-import { BUBBLE_CSS, INPUT_TINT_CSS, PLUGIN_ID, QUESTION_REPLY_CSS } from '../shared/protocol.ts'
+import {
+  BUBBLE_CSS,
+  INPUT_TINT_CSS,
+  INPUT_TINT_WASH_ALPHA,
+  INPUT_TINT_WASH_ALPHA_DARK,
+  PLUGIN_ID,
+  QUESTION_REPLY_CSS,
+} from '../shared/protocol.ts'
 
 /**
  * Styles for the plugin's own settings page. Strictly scoped under the
@@ -34,7 +41,10 @@ export const SECTION_CSS = `
 .cealum-tint-presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .cealum-tint-swatch{appearance:none;display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:10px;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;cursor:pointer}
 .cealum-tint-swatch:hover{background:var(--dsw-alias-interactive-bg-hover)}
-.cealum-tint-swatchchip{width:100%;height:28px;border-radius:var(--dsw-radius-sm);border:1px solid rgba(0,0,0,.08)}
+.cealum-tint-swatchchip{display:flex;align-items:center;justify-content:center;width:100%;height:28px;border-radius:var(--dsw-radius-sm);border:1px solid rgba(0,0,0,.08);font-size:12px;font-weight:700;line-height:1}
+.cealum-tint-washchip{background-color:var(--dsw-specific-input-major);background-image:linear-gradient(rgba(var(--cealum-tint-swatch-rgb),${INPUT_TINT_WASH_ALPHA}),rgba(var(--cealum-tint-swatch-rgb),${INPUT_TINT_WASH_ALPHA}));color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l2)}
+body[data-ds-dark-theme] .cealum-tint-washchip{background-image:linear-gradient(rgba(var(--cealum-tint-swatch-rgb),${INPUT_TINT_WASH_ALPHA_DARK}),rgba(var(--cealum-tint-swatch-rgb),${INPUT_TINT_WASH_ALPHA_DARK}))}
+.cealum-tint-quicklink{appearance:none;align-self:flex-start;padding:0;border:0;background:none;color:var(--dsw-alias-brand-primary);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
 .cealum-tint-swatchname{font-size:12px;line-height:1.2;text-align:left}
 .cealum-tint-swatch[aria-pressed="true"]{border-color:var(--dsw-alias-brand-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-brand-primary)}
 .cealum-tint-hexrow{display:flex;align-items:center;gap:8px}

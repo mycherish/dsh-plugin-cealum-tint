@@ -26,6 +26,8 @@ export const en = {
   'inputTint.off': 'Off',
   'inputTint.follow': 'Follow bubble',
   'inputTint.custom': 'Custom',
+  'inputTint.presets': 'Composer presets',
+  'inputTint.useBubble': 'Use the bubble colour',
 
   'group.bubble': 'Message bubbles',
   'group.input': 'Composer',
@@ -40,6 +42,7 @@ export const en = {
   'preset.purple': 'Purple',
   'preset.amber': 'Amber',
   'preset.graphite': 'Graphite',
+  'color.other': 'Other…',
 
   'custom.label': 'Custom colour',
   'custom.hint': 'Accepts #RGB or #RRGGBB. Saved as upper-case #RRGGBB.',
@@ -90,6 +93,8 @@ export const zh: Record<CealumTintKey, string> = {
   'inputTint.off': '关闭',
   'inputTint.follow': '跟随气泡色',
   'inputTint.custom': '自定义',
+  'inputTint.presets': '输入区预设颜色',
+  'inputTint.useBubble': '用气泡的颜色',
 
   'group.bubble': '消息气泡',
   'group.input': '输入框',
@@ -104,6 +109,7 @@ export const zh: Record<CealumTintKey, string> = {
   'preset.purple': '紫罗兰',
   'preset.amber': '琥珀',
   'preset.graphite': '石墨灰',
+  'color.other': '其它…',
 
   'custom.label': '自定义颜色',
   'custom.hint': '支持 #RGB 或 #RRGGBB，保存时统一为大写 #RRGGBB。',
