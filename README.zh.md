@@ -12,75 +12,132 @@ AI 回复、工具卡片与思考保持原生不变。
 
 ## 获取
 
-**环境要求**——DeepSeek Harness Desktop（在 0.2.2-rc.5 实测）；Node.js ≥ 22；
-git 渠道需要 `PATH` 上有 [pnpm](https://pnpm.io) ≥ 10（多数 DSH 环境已自带）。
-首次用 CLI 安装前，目标 Profile 需在 Desktop 中打开过一次。
+**环境要求**——DeepSeek Harness Desktop（在 0.2.2-rc.5 实测）或 DeepSeek Harness
+Web；Node.js ≥ 22。推荐方式不需要本地构建，也不需要 pnpm。
 
-### 安装 —— Release 安装包（无需本地构建）
+Desktop 与 Web 只差一件事：从哪里装。
 
-```sh
-dsh plugin --profile desktop add \
-  https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.4/dsh-plugin-cealum-tint-0.1.0-rc.4.tgz
+| 载体 | 安装入口 | CLI |
+|---|---|---|
+| Desktop 应用 | 侧栏「插件」▸「添加插件」 | 被拒绝——该 profile 由应用独占 |
+| Web（`dsh web`） | 浏览器里同一个「插件」页面，或 `dsh plugin` CLI | 可用 |
+
+### Desktop：在应用内安装
+
+**侧栏「插件」▸「添加插件」**，输入框填下面任意一种：
+
+| 填什么 | 例子 | 说明 |
+|---|---|---|
+| npm 包名 | `dsh-plugin-cealum-tint` | 装最新 rc；`dsh-plugin-cealum-tint@0.1.0-rc.4` 可固定版本 |
+| Release 包地址 | `https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.4/…` | 直连下载，不经过安装源 |
+| Git 仓库地址 | `https://github.com/mycherish/dsh-plugin-cealum-tint` | 会在本机构建，见下文 |
+| 本地目录 | `/path/to/dsh-plugin-cealum-tint` | 改源码时用 |
+
+之所以不写 `dsh plugin --profile desktop ...`，是因为 **DSH 不接受**：desktop
+profile 由 Electron 应用独占管理，CLI 会直接报错——
+
+```text
+error: profile "desktop" is managed exclusively by the Electron application
 ```
 
-也可以从 [Releases](https://github.com/mycherish/dsh-plugin-cealum-tint/releases)
-下载 `.tgz` 后把命令指向本地文件； 或在应用内走 **插件 ▸ 添加插件**。
+这条限制来自 DSH 自身（源码里的 `rejectElectronProfile`，对所有 CLI 调用无条件
+生效，与「应用是否正在运行」无关）：只有应用自己的载体能改动 desktop profile 的
+插件，因此安装、更新、卸载都在应用内的「插件」页面完成。这条限制只属于
+`desktop` 这一个 profile，其他 profile 可以正常使用 CLI。
 
-### 安装 —— 从 git（在本机构建）
+### Web：同一个页面，外加可用的 CLI
+
+先 `dsh web`，然后在浏览器里一样走**侧栏「插件」▸「添加插件」**，四种填法同上。
+web profile 也接受 CLI：
 
 ```sh
-dsh plugin --profile desktop add \
-  'git+https://github.com/mycherish/dsh-plugin-cealum-tint.git#v0.1.0-rc.4'
+dsh plugin --profile web add dsh-plugin-cealum-tint
 ```
 
-pnpm 10 会拦截依赖构建脚本，而本仓库源码树要在 `prepare` 步骤构建
-`index.js` / `client.js`。首次运行会报 pnpm 的
-`ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`，并打印需要放行的条目。放行一次后
-重跑同一条 add 命令：
+两条路写进 profile 的是同一种依赖，所以更新方式也相同，见下文「更新」。
+
+### 安装 —— npm（推荐）
+
+两种载体都一样：**侧栏「插件」▸「添加插件」**，填 `dsh-plugin-cealum-tint`；要固定
+版本就填 `dsh-plugin-cealum-tint@0.1.0-rc.4`。包内自带构建产物，装完即用。
+
+npm 包当前为预发布状态；1.0 前 `latest` 跟随最新 rc。
+
+### 安装 —— 从 git（进阶，会在本机构建）
+
+**侧栏「插件」▸「添加插件」**，填仓库地址：
+
+```text
+https://github.com/mycherish/dsh-plugin-cealum-tint
+```
+
+本仓库源码树要在 `prepare` 步骤构建 `index.js` / `client.js`，而 pnpm 10 会拦截
+依赖构建脚本。首次安装通常会失败并打印 `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`，
+同时给出需要放行的包名。放行一次后重新安装：
 
 ```sh
-# 1. 在 ~/.dsh/profiles/desktop/pnpm-workspace.yaml 中添加
-#    （pnpm 10 的键名是 onlyBuiltDependencies；更新的 pnpm 会打印 allowBuilds）：
+# 1. 改你所装 profile 的 pnpm-workspace.yaml
+#    （desktop：~/.dsh/profiles/desktop/；web：~/.dsh/profiles/web/）
+#    pnpm 10 的键名是 onlyBuiltDependencies；更新的 pnpm 会打印 allowBuilds
 onlyBuiltDependencies:
   - "dsh-plugin-cealum-tint"
 
-# 2. 重跑上面同一条 `dsh plugin --profile desktop add ...`
+# 2. 回到 插件 ▸ 添加插件，重新填同一个地址
 ```
 
-`dsh` 会原样转发 pnpm 的提示，键名与包名照抄输出即可，无需猜测。以上流程已用
-pnpm 10.26 端到端实测：第二次运行会拉源码、经 `prepare` 构建（esbuild，0 漏洞）
-并注册插件。Release 安装包与 GUI 渠道都不需要这一步——包内自带构建产物。
+不想碰构建就用 npm 渠道——包内已带 `index.js` / `client.js`。
 
-### 安装 —— npm
+### 安装 —— Release 安装包 / 离线
 
-```sh
-dsh plugin --profile desktop add dsh-plugin-cealum-tint                # 最新
-dsh plugin --profile desktop add dsh-plugin-cealum-tint@0.1.0-rc.4    # 固定版本
-```
+从 [Releases](https://github.com/mycherish/dsh-plugin-cealum-tint/releases) 下载
+`dsh-plugin-cealum-tint-0.1.0-rc.4.tgz`（页面附 sha256 校验值）。
 
-npm 包当前为预发布状态；1.0 前 `latest` 跟随最新 rc。重跑同一条命令即原地升级。
-
-### 安装后
-
-打开 **设置 ▸ 云岫着色**，选预设或填任意十六进制颜色；手动消息与 AI 确认
-流程的回答会一起变色，即时生效、自动保存。
-
-### 更新
-
-换新版本号重跑安装命令即可（三个渠道同理；安装包渠道最快）：
+这个渠道主要用于离线或 CI 场景。把包的完整地址粘进**侧栏「插件」▸「添加插件」**
+是可以的：`.tgz` 直链不经过安装源，所以本机必须能直接访问那个主机（或走代理）；
+访问不到时，解压后改用「本地目录」安装。非 desktop profile 也可以用 CLI：
 
 ```sh
-dsh plugin --profile desktop add \
+# 仅适用于非 desktop profile（例如 web 或自建 profile）
+dsh plugin --profile web add \
   https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.4/dsh-plugin-cealum-tint-0.1.0-rc.4.tgz
 ```
 
-### 卸载
+### 安装后
+
+打开 **设置 ▸ 云岫着色**，选预设或填任意十六进制颜色；手动消息与 AI 确认流程的
+回答会一起变色，即时生效、自动保存。
+
+### 更新
+
+有没有更新按钮，取决于这个插件**在 profile 里存成了什么依赖**，而不是你从哪个
+入口装的：
+
+| 存成 | 怎么更新 |
+|---|---|
+| 注册表 spec，例如 `"dsh-plugin-cealum-tint": "^0.1.0-rc.4"` | **侧栏「插件」▸「已安装」▸ 打开该插件 ▸「版本」区块 ▸「更新」** |
+| 固定到完整 40 位提交的 git spec | 「发现」标签页 |
+| `link:`、本地目录、`.tgz` 文件、git 分支或标签 | 没有更新按钮——卸载后重装 |
+
+在 GUI 里填包名，与在 CLI 里传同一个包名，写进 profile 的都是注册表 spec，因此两
+者都能在应用内更新。应用只能管理自己所在的 profile：Desktop 应用管
+`~/.dsh/profiles/desktop/`，`dsh web` 管 `~/.dsh/profiles/web/`。
+
+本项目发布的每个版本都是预发布，所以要在「版本」区块里打开**显示预发布版本**；
+否则摘要只考虑最新的非预发布版本，会显示「已是最新」。CLI 也能把这个 profile 往
+前推：
 
 ```sh
-dsh plugin --profile desktop remove dsh-plugin-cealum-tint
+dsh plugin --profile web add dsh-plugin-cealum-tint@0.1.0-rc.5
 ```
 
-卸载同时按清理契约移除注入的样式表与颜色变量，气泡回到原生根色。
+更新是先删掉已安装的副本再装目标版本；删掉之后安装失败，插件会处于未安装状态。
+如果你装的是本地目录、用来改源码，那就没有「更新」这回事：profile 指向的就是你的
+检出目录。
+
+### 卸载
+
+**侧栏「插件」▸「已安装」▸ 卸载**。卸载同时按清理契约移除注入的样式表与颜色变量，
+气泡回到原生根色。
 
 ### 让 DSH Agent 帮你安装
 
@@ -88,11 +145,10 @@ dsh plugin --profile desktop remove dsh-plugin-cealum-tint
 
 ```text
 请把 DeepSeek Harness 插件 "Cealum Tint"（云岫着色）安装到当前 Profile。
-从 https://github.com/mycherish/dsh-plugin-cealum-tint/releases 获取最新
-Release 的已验证 tarball 附件，保存到本地后用插件管理工具安装
-（对解包目录执行 install_bundle，或等价 CLI：dsh plugin --profile <本 Profile> add <tgz 路径>），
-完成后启用，并确认插件注册表出现 "cealum-tint" 条目。设置页位于
-设置 ▸ 云岫着色。
+优先用插件管理工具安装 npm 包 dsh-plugin-cealum-tint；若工具不可用，请引导我
+在 侧栏「插件」▸「添加插件」里填写包名。不要使用 dsh plugin --profile desktop，
+该命令会被 DSH 拒绝。完成后启用，并确认插件注册表出现 "cealum-tint" 条目。
+设置页位于 设置 ▸ 云岫着色。
 ```
 
 ### 从源码
@@ -103,8 +159,8 @@ cd dsh-plugin-cealum-tint
 npm install && npm run verify
 ```
 
-然后把检出目录装入 Profile（`dsh plugin --profile <name> add <目录>` 或
-**插件 ▸ 添加插件**）。
+然后把检出目录装入 Profile：**侧栏「插件」▸「添加插件」** → 填该目录路径
+（desktop profile 不能用 CLI，见上文说明）。
 
 ## 项目文档
 

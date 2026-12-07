@@ -13,83 +13,145 @@ Issues: <https://github.com/mycherish/dsh-plugin-cealum-tint/issues>
 
 ## Get it
 
-**Requirements** — DeepSeek Harness Desktop (verified on 0.2.2-rc.5); Node.js
-≥ 22; [pnpm](https://pnpm.io) ≥ 10 on your `PATH` for the git route
-(pre-installed with most DSH setups). The profile you install into must have
-been opened once in DeepSeek Harness before the first CLI install.
+**Requirements** — DeepSeek Harness Desktop (verified on 0.2.2-rc.5) or
+DeepSeek Harness Web; Node.js ≥ 22. The recommended routes need neither a local
+build nor pnpm.
 
-### Install — Release tarball (no build step)
+Desktop and Web differ in one thing only — where you install from:
 
-```sh
-dsh plugin --profile desktop add \
-  https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.4/dsh-plugin-cealum-tint-0.1.0-rc.4.tgz
+| Carrier | Install from | CLI |
+|---|---|---|
+| Desktop app | sidebar **Plugins ▸ Add plugin** | refused — the app owns that profile |
+| Web (`dsh web`) | the same **Plugins** page in the browser, or the `dsh plugin` CLI | works |
+
+### Desktop: install inside the app
+
+Open **Plugins ▸ Add plugin** and enter any one of:
+
+| Entry | Example | Notes |
+|---|---|---|
+| npm package name | `dsh-plugin-cealum-tint` | newest rc; pin with `@0.1.0-rc.4` |
+| release tarball URL | `https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.4/…` | fetched directly, the registry is not asked |
+| Git repository URL | `https://github.com/mycherish/dsh-plugin-cealum-tint` | builds locally, see below |
+| Local directory | `/path/to/dsh-plugin-cealum-tint` | for working on the source |
+
+Why not `dsh plugin --profile desktop ...`? Because **DSH refuses it**: the
+desktop profile is managed exclusively by the Electron app, and the CLI errors
+out —
+
+```text
+error: profile "desktop" is managed exclusively by the Electron application
 ```
 
-Prefer a local file? Download the `.tgz` from
-[Releases](https://github.com/mycherish/dsh-plugin-cealum-tint/releases) and
-point the command at it. The GUI route works too: **Plugins ▸ Add plugin**.
+The guard comes from DSH itself (`rejectElectronProfile`; it applies to every CLI
+call, whether or not the app is running): only the app's own carrier may change a
+desktop profile's plugins, so install, update and remove all happen on the in-app
+**Plugins** page. That restriction belongs to the `desktop` profile alone — other
+profiles accept the CLI.
 
-### Install — from git (builds on your machine)
+### Web: the same page, plus a working CLI
+
+Run `dsh web`, then use the same **Plugins ▸ Add plugin** page with the four entry
+forms above. A web profile also accepts the CLI:
 
 ```sh
-dsh plugin --profile desktop add \
-  'git+https://github.com/mycherish/dsh-plugin-cealum-tint.git#v0.1.0-rc.4'
+dsh plugin --profile web add dsh-plugin-cealum-tint
 ```
 
-pnpm 10 blocks dependency build scripts, and this git tree builds
-`index.js` / `client.js` in a `prepare` step. The first run fails with pnpm's
-`ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED` error and prints the allow-list entry to
-add. Approve the package once, then re-run the same add command:
+Both routes write the same dependency into the profile, so either one gives you
+the same update path — see [Update](#update).
+
+### Install — npm (recommended)
+
+On either carrier: **Plugins ▸ Add plugin** → `dsh-plugin-cealum-tint`; pin a
+version with `dsh-plugin-cealum-tint@0.1.0-rc.4`. The package ships prebuilt
+files, so it is usable immediately.
+
+The package is a pre-release; `latest` tracks the newest rc until 1.0.
+
+### Install — from git (advanced, builds on your machine)
+
+**Plugins ▸ Add plugin** → the repository URL:
+
+```text
+https://github.com/mycherish/dsh-plugin-cealum-tint
+```
+
+This tree builds `index.js` / `client.js` in a `prepare` step, and pnpm 10
+blocks dependency build scripts. The first run usually fails with
+`ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED` and prints the entry to allow. Approve it
+once, then install again:
 
 ```sh
-# 1. in ~/.dsh/profiles/desktop/pnpm-workspace.yaml add
-#    (pnpm 10 names the key onlyBuiltDependencies; newer pnpm prints allowBuilds):
+# 1. in the installed-to profile's pnpm-workspace.yaml add
+#    (desktop: ~/.dsh/profiles/desktop/, web: ~/.dsh/profiles/web/)
+#    pnpm 10 names the key onlyBuiltDependencies; newer pnpm prints allowBuilds
 onlyBuiltDependencies:
   - "dsh-plugin-cealum-tint"
 
-# 2. re-run the same `dsh plugin --profile desktop add ...` command
+# 2. back in Plugins ▸ Add plugin, enter the same URL again
 ```
 
-`dsh` echoes pnpm's suggestion verbatim, so you never have to guess the key or
-the package name. Verified end-to-end with pnpm 10.26: second run fetches the
-source, builds via `prepare` (esbuild, 0 audit findings), and registers the
-plugin. The Release-tarball and GUI routes need none of this — packages carry
-prebuilt files.
+Do not want to deal with builds? Use the npm route — it carries prebuilt files.
 
-### Install — npm
+### Install — release tarball / offline
 
-```sh
-dsh plugin --profile desktop add dsh-plugin-cealum-tint                # latest
-dsh plugin --profile desktop add dsh-plugin-cealum-tint@0.1.0-rc.4    # pinned
-```
+Download `dsh-plugin-cealum-tint-0.1.0-rc.4.tgz` from
+[Releases](https://github.com/mycherish/dsh-plugin-cealum-tint/releases) (the
+page lists its sha256).
 
-The package is a pre-release; `latest` tracks the newest rc until 1.0.
-Re-running the same command upgrades in place.
-
-### After install
-
-Open **Settings ▸ 云岫着色 (Cealum Tint)**, pick a preset or any hex colour,
-and both your manual messages and your answers to AI confirmation questions
-take the colour. Changes save and apply live.
-
-### Update
-
-Re-run the install command with the newer version (any route works the same
-way; the tarball route always wins on speed):
+Pasting the tarball's own URL into **Plugins ▸ Add plugin** works: a tarball URL
+bypasses the install source, so the machine has to reach that host itself (or go
+through a proxy). When it cannot, extract the archive and install from the local
+directory instead. Non-desktop profiles can also use the CLI:
 
 ```sh
-dsh plugin --profile desktop add \
+# only for a non-desktop profile (e.g. web or a profile you created)
+dsh plugin --profile web add \
   https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.4/dsh-plugin-cealum-tint-0.1.0-rc.4.tgz
 ```
 
-### Uninstall
+### After install
+
+Open **Settings ▸ 云岫着色 (Cealum Tint)**, pick a preset or any hex colour, and
+both your manual messages and your answers to AI confirmation questions take the
+colour. Changes save and apply live.
+
+### Update
+
+Whether the app offers an update button depends on how the plugin was **saved
+into the profile**, not on which entry point installed it:
+
+| Saved as | How to update |
+|---|---|
+| registry spec, e.g. `"dsh-plugin-cealum-tint": "^0.1.0-rc.4"` | **Plugins ▸ Installed ▸ open the plugin ▸ Versions ▸ Update** |
+| git spec pinned to a full 40-character commit | the **Discover** tab |
+| `link:`, local directory, `.tgz` file, git branch or tag | no update button — uninstall and reinstall |
+
+A package name entered in the GUI and the same name passed to `dsh plugin` both
+save a registry spec, so both are updatable in the app. Only the profile the app
+runs on can be managed from it: the Desktop app owns
+`~/.dsh/profiles/desktop/`, `dsh web` owns `~/.dsh/profiles/web/`.
+
+Every published version is a pre-release, so switch on **Show pre-release
+versions** in the Versions block; without it the summary only considers the newest
+non-pre-release version and reads "up to date". The CLI can move that profile
+forward too:
 
 ```sh
-dsh plugin --profile desktop remove dsh-plugin-cealum-tint
+dsh plugin --profile web add dsh-plugin-cealum-tint@0.1.0-rc.5
 ```
 
-Removal also clears the injected stylesheets and colour variables (the
-plugin's cleanup contract), returning bubbles to their native colours.
+An update removes the installed copy and then installs the target; if the install
+fails after the removal, the plugin stays uninstalled. Installed from a local
+directory to work on the source? There is nothing to update — the profile points
+at your checkout.
+
+### Uninstall
+
+**Plugins ▸ Installed ▸ Uninstall**. Removal also clears the injected
+stylesheets and colour variables (the plugin's cleanup contract), returning
+bubbles to their native colours.
 
 ### Ask your DSH agent to install it
 
@@ -97,12 +159,11 @@ Paste this to any agent in DeepSeek Harness:
 
 ```text
 Please install the DeepSeek Harness plugin "Cealum Tint" (云岫着色) into this
-profile. Download the verified tarball asset of the latest release from
-https://github.com/mycherish/dsh-plugin-cealum-tint/releases, save it locally,
-install it with the plugin management tooling (install_bundle with the saved
-tarball's extracted directory, or the CLI equivalent:
-dsh plugin --profile <this profile> add <saved .tgz>), enable it, and confirm
-the "cealum-tint" entry appears in the plugin registry. Setup page lives in
+profile. Prefer the plugin management tooling with the npm package
+dsh-plugin-cealum-tint; if the tooling is unavailable, guide me to enter the
+package name in the sidebar Plugins ▸ Add plugin. Do not use
+`dsh plugin --profile desktop` — DSH rejects it. Then enable it and confirm the
+"cealum-tint" entry appears in the plugin registry. Setup page lives in
 Settings ▸ 云岫着色.
 ```
 
@@ -114,8 +175,9 @@ cd dsh-plugin-cealum-tint
 npm install && npm run verify
 ```
 
-then install the checkout directory into a profile (`dsh plugin --profile
-<name> add <checkout-dir>` or **Plugins ▸ Add plugin**).
+then install the checkout directory into a profile: **Plugins ▸ Add plugin**
+and enter the directory path (the CLI cannot target the desktop profile — see
+above).
 
 ## Project docs
 
