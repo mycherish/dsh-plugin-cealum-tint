@@ -20,9 +20,19 @@ export const en = {
   'toggle.label': 'Custom bubble colour',
   'toggle.hint': 'Applies to messages you send. Replies and tool calls stay untouched.',
 
-  'inputTint.label': 'Tint the composer',
+  'inputTint.label': 'Composer colour',
   'inputTint.hint':
-    'Washes the input area with your bubble colour — low opacity, so the editor stays quiet.',
+    'Washes the card you type in. Sent bubbles are untouched and the caret keeps the system colour.',
+  'inputTint.off': 'Off',
+  'inputTint.follow': 'Follow bubble',
+  'inputTint.custom': 'Custom',
+
+  'group.bubble': 'Message bubbles',
+  'group.input': 'Composer',
+  'summary.bubble': 'Bubbles {value}',
+  'summary.input': 'Composer {value}',
+  'summary.text': 'Text {value}',
+  'summary.other': 'custom',
 
   'presets.label': 'Presets',
   'preset.deep-green': 'Deep Green',
@@ -51,9 +61,9 @@ export const en = {
 
   'preview.label': 'Preview',
   'preview.text': 'This is a test message, previewing the current bubble colour.',
+  'preview.inputText': 'Type a message here…',
 
   'reset.label': 'Restore defaults',
-  'reset.hint': 'Clears the saved values and returns to Deep Green.',
 
   'error.save': 'Could not save the setting.',
 } as const
@@ -75,8 +85,18 @@ export const zh: Record<CealumTintKey, string> = {
   'toggle.label': '启用自定义气泡配色',
   'toggle.hint': '只作用于你发送的消息；AI 回复与工具调用保持原样。',
 
-  'inputTint.label': '输入框跟随气泡色',
-  'inputTint.hint': '用气泡色轻染输入区背景与描边，低不透明度，不抢正文。',
+  'inputTint.label': '输入区着色',
+  'inputTint.hint': '只染你打字的卡片，不动已发送的气泡；光标保持系统色以保证清晰。',
+  'inputTint.off': '关闭',
+  'inputTint.follow': '跟随气泡色',
+  'inputTint.custom': '自定义',
+
+  'group.bubble': '消息气泡',
+  'group.input': '输入框',
+  'summary.bubble': '气泡 {value}',
+  'summary.input': '输入框 {value}',
+  'summary.text': '文字 {value}',
+  'summary.other': '自定义',
 
   'presets.label': '预设颜色',
   'preset.deep-green': '深绿',
@@ -105,9 +125,9 @@ export const zh: Record<CealumTintKey, string> = {
 
   'preview.label': '预览',
   'preview.text': '这是一条测试消息，用于预览当前气泡颜色。',
+  'preview.inputText': '在这里输入消息…',
 
   'reset.label': '恢复默认设置',
-  'reset.hint': '清除已保存的值，回到深绿。',
 
   'error.save': '保存失败。',
 }

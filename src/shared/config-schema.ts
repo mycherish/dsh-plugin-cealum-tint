@@ -15,11 +15,14 @@ import { HEX_PATTERN } from './hex.ts'
 import { PRESET_VALUES } from './presets.ts'
 import {
   DEFAULT_BUBBLE_COLOR,
-  DEFAULT_INPUT_TINT,
+  DEFAULT_INPUT_COLOR,
+  DEFAULT_INPUT_MODE,
   DEFAULT_PRESET,
   DEFAULT_TEXT_COLOR,
   DEFAULT_TEXT_MODE,
   FIELD,
+  INPUT_MODES,
+  type InputMode,
   TEXT_MODES,
 } from './protocol.ts'
 
@@ -30,7 +33,8 @@ export interface CealumTintConfig {
   bubbleColor: string
   textMode: string
   textColor: string
-  inputTint: boolean
+  inputMode: InputMode
+  inputColor: string
 }
 
 /** Defaults, mirrored as plain values for tests and for defensive decoding. */
@@ -40,7 +44,8 @@ export const CONFIG_DEFAULTS: CealumTintConfig = Object.freeze({
   [FIELD.bubbleColor]: DEFAULT_BUBBLE_COLOR,
   [FIELD.textMode]: DEFAULT_TEXT_MODE,
   [FIELD.textColor]: DEFAULT_TEXT_COLOR,
-  [FIELD.inputTint]: DEFAULT_INPUT_TINT,
+  [FIELD.inputMode]: DEFAULT_INPUT_MODE,
+  [FIELD.inputColor]: DEFAULT_INPUT_COLOR,
 })
 
 /** Host configuration schema for this bundle's single Loader row. */
@@ -56,5 +61,9 @@ export const Config = z.object({
     .default(DEFAULT_TEXT_MODE)
     .volatile(),
   [FIELD.textColor]: z.string().pattern(HEX_PATTERN).default(DEFAULT_TEXT_COLOR).volatile(),
-  [FIELD.inputTint]: z.boolean().default(DEFAULT_INPUT_TINT).volatile(),
+  [FIELD.inputMode]: z
+    .union([...INPUT_MODES])
+    .default(DEFAULT_INPUT_MODE)
+    .volatile(),
+  [FIELD.inputColor]: z.string().pattern(HEX_PATTERN).default(DEFAULT_INPUT_COLOR).volatile(),
 })

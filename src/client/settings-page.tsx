@@ -14,10 +14,11 @@ import type * as React from 'react'
 import { contrastGrade, contrastRatio } from '../shared/contrast.ts'
 import { CUSTOM_PRESET_ID, PRESETS } from '../shared/presets.ts'
 import { parseHex } from '../shared/hex.ts'
+import type { InputMode } from '../shared/protocol.ts'
 import { effectiveTextColor, type SettingsStore, type SettingsView } from './store.ts'
 import type { CealumTintKey } from './locales.ts'
 import type { CompatSnapshot, CompatStatus, CompatMonitor } from './compat.ts'
-import { MessagePreview } from './preview.tsx'
+import { ComposerPreview, MessagePreview } from './preview.tsx'
 import { loadPrimitives } from './primitives.ts'
 
 /** Localised translator bound to this plugin's namespace. */
@@ -134,6 +135,19 @@ export function SettingsSection(props: SectionProps): React.ReactElement {
     [store],
   )
 
+  // One-line "what is in effect right now" — the first thing a newcomer needs.
+  const presetLabel =
+    view.preset === CUSTOM_PRESET_ID
+      ? t('summary.other')
+      : t(`preset.${view.preset}` as CealumTintKey)
+  const summary = [
+    fill(t('summary.bubble'), { value: presetLabel }),
+    fill(t('summary.input'), { value: t(`inputTint.${view.inputMode}` as CealumTintKey) }),
+    fill(t('summary.text'), {
+      value: view.textMode === 'custom' ? t('text.custom') : t('text.auto'),
+    }),
+  ].join(' · ')
+
   const compatText: Record<CompatStatus, CealumTintKey> = {
     pending: 'compat.pending',
     ok: 'compat.ok',
@@ -142,17 +156,25 @@ export function SettingsSection(props: SectionProps): React.ReactElement {
 
   return (
     <div className="cealum-tint-section">
-      <div className="cealum-tint-status">
-        <span className="cealum-tint-status-main">
-          {view.enabled ? fill(t('status.on'), { color: view.bubbleColor }) : t('status.off')}
-        </span>
-        <span className="cealum-tint-status-sub">{t(compatText[compatSnapshot.status])}</span>
-        <span className="cealum-tint-status-sub">{t('section.description')}</span>
+      <div className="cealum-tint-statusrow">
+        <div className="cealum-tint-status">
+          <span className="cealum-tint-status-main">
+            {view.enabled ? fill(t('status.on'), { color: view.bubbleColor }) : t('status.off')}
+          </span>
+          <span className="cealum-tint-status-sub">{t(compatText[compatSnapshot.status])}</span>
+          <span className="cealum-tint-summary">{summary}</span>
+        </div>
+        <ResetButton store={store} t={t} />
       </div>
 
       <div className="cealum-tint-preview-stage">
-        <MessagePreview text={t('preview.text')} />
+        <div className="cealum-tint-preview-bubble">
+          <MessagePreview text={t('preview.text')} />
+        </div>
+        <ComposerPreview text={t('preview.inputText')} />
       </div>
+
+      <span className="cealum-tint-grouptitle">{t('group.bubble')}</span>
 
       <div className="cealum-tint-card">
         <div className="cealum-tint-row">
@@ -167,24 +189,6 @@ export function SettingsSection(props: SectionProps): React.ReactElement {
               type="checkbox"
               checked={view.enabled}
               onChange={(event) => patch({ enabled: event.target.checked })}
-            />
-          )}
-        </div>
-      </div>
-
-      <div className="cealum-tint-card">
-        <div className="cealum-tint-row">
-          <div className="cealum-tint-rowlabel">
-            <span className="cealum-tint-rowtitle">{t('inputTint.label')}</span>
-            <span className="cealum-tint-rowhint">{t('inputTint.hint')}</span>
-          </div>
-          {Switch !== undefined ? (
-            <Switch checked={view.inputTint} onChange={(next) => patch({ inputTint: next })} />
-          ) : (
-            <input
-              type="checkbox"
-              checked={view.inputTint}
-              onChange={(event) => patch({ inputTint: event.target.checked })}
             />
           )}
         </div>
@@ -284,9 +288,50 @@ export function SettingsSection(props: SectionProps): React.ReactElement {
         </div>
       </div>
 
-      <div className="cealum-tint-reset">
-        <ResetButton store={store} t={t} />
-        <span className="cealum-tint-rowhint">{t('reset.hint')}</span>
+      <span className="cealum-tint-grouptitle">{t('group.input')}</span>
+
+      <div className="cealum-tint-card">
+        <div className="cealum-tint-rowlabel">
+          <span className="cealum-tint-rowtitle">{t('inputTint.label')}</span>
+          <span className="cealum-tint-rowhint">{t('inputTint.hint')}</span>
+        </div>
+        {SegmentedControl !== undefined ? (
+          <SegmentedControl
+            value={view.inputMode}
+            options={[
+              { value: 'off', label: t('inputTint.off') },
+              { value: 'follow', label: t('inputTint.follow') },
+              { value: 'custom', label: t('inputTint.custom') },
+            ]}
+            onChange={(next) => patch({ inputMode: next as InputMode })}
+          />
+        ) : (
+          <div className="cealum-tint-hexrow" role="radiogroup" aria-label={t('inputTint.label')}>
+            {(['off', 'follow', 'custom'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                className="cealum-tint-swatch"
+                style={HEX_CLASS_STYLES}
+                aria-pressed={view.inputMode === mode}
+                onClick={() => patch({ inputMode: mode })}
+              >
+                <span className="cealum-tint-swatchname">
+                  {t(`inputTint.${mode}` as CealumTintKey)}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+        {view.inputMode === 'custom' && (
+          <ColorField
+            value={view.inputColor}
+            label={t('inputTint.custom')}
+            pickerLabel={t('custom.picker')}
+            invalidText={t('custom.invalid')}
+            onCommit={(hex) => patch({ inputColor: hex })}
+          />
+        )}
       </div>
     </div>
   )

@@ -34,10 +34,12 @@ export const VAR_BUBBLE_FG = '--cealum-tint-user-fg'
  * falls back to `none`, i.e. exactly the host's own input fill.
  */
 export const VAR_INPUT_WASH = '--cealum-tint-input-wash'
+/** Custom property carrying the composer wash for the dark theme. */
+export const VAR_INPUT_WASH_DARK = '--cealum-tint-input-wash-dark'
 /** Custom property carrying the composer stroke colour. */
 export const VAR_INPUT_STROKE = '--cealum-tint-input-stroke'
-/** Custom property carrying the composer caret colour. */
-export const VAR_INPUT_SOURCE = '--cealum-tint-input-source'
+/** Custom property carrying the composer stroke colour for the dark theme. */
+export const VAR_INPUT_STROKE_DARK = '--cealum-tint-input-stroke-dark'
 
 /**
  * The composer card: the element that paints the input surface. DSH marks it
@@ -51,12 +53,26 @@ export const COMPOSER_CARD_SELECTOR = '[data-composer-card]'
 /** The composer's editable root (carries `role="textbox"` and `data-composer-input`). */
 export const COMPOSER_INPUT_SELECTOR = '[data-composer-input]'
 
-/** Opacity of the composer wash: quiet by design, it must never out-shout a bubble. */
+/**
+ * Opacity of the composer wash: quiet by design, it must never out-shout a
+ * bubble. The dark value is higher on purpose — the same alpha composited over
+ * a near-black input fill moves the surface by well under one percent of
+ * luminance, which reads as "nothing happened".
+ */
 export const INPUT_TINT_WASH_ALPHA = 0.14
+/** Opacity of the composer wash in the dark theme. */
+export const INPUT_TINT_WASH_ALPHA_DARK = 0.28
 /** Opacity of the composer stroke accent. */
 export const INPUT_TINT_STROKE_ALPHA = 0.3
-/** Default for the composer-tint switch. */
-export const DEFAULT_INPUT_TINT = true
+/** Opacity of the composer stroke accent in the dark theme. */
+export const INPUT_TINT_STROKE_ALPHA_DARK = 0.45
+
+/** How the composer is coloured. */
+export const INPUT_MODES = ['off', 'follow', 'custom'] as const
+/** Union of the accepted composer colour modes. */
+export type InputMode = (typeof INPUT_MODES)[number]
+/** Default composer mode: follow the bubble colour, as before. */
+export const DEFAULT_INPUT_MODE: InputMode = 'follow'
 
 /** The only manual-message selector the plugin styles. */
 export const BUBBLE_SELECTOR = 'div[data-message-bubble]'
@@ -98,7 +114,8 @@ export const FIELD = {
   bubbleColor: 'bubbleColor',
   textMode: 'textMode',
   textColor: 'textColor',
-  inputTint: 'inputTint',
+  inputMode: 'inputMode',
+  inputColor: 'inputColor',
 } as const
 
 /** Text colour modes. */
@@ -108,6 +125,8 @@ export type TextMode = (typeof TEXT_MODES)[number]
 
 /** Default bubble background (deep green). */
 export const DEFAULT_BUBBLE_COLOR = '#2C6732'
+/** Default colour for the explicit composer mode. */
+export const DEFAULT_INPUT_COLOR = DEFAULT_BUBBLE_COLOR
 /** Default explicit text colour. */
 export const DEFAULT_TEXT_COLOR = '#FFFFFF'
 /** Default preset id. */
@@ -142,25 +161,35 @@ export const BUBBLE_CSS = `${BUBBLE_SELECTOR}{background-color:var(${VAR_BUBBLE_
 export const QUESTION_REPLY_CSS = `${QUESTION_REPLY_SELECTOR}{background-color:var(${VAR_BUBBLE_BG}, var(--dsw-specific-bubble));color:var(${VAR_BUBBLE_FG}, var(--dsw-alias-label-primary))}`
 
 /**
- * The composer-tint stylesheet: the input surface follows the bubble colour.
+ * The composer-tint stylesheet: the *typing area* takes a quiet wash of its
+ * own colour. It never touches sent bubbles — those are styled by
+ * {@link BUBBLE_CSS}.
  *
- * Design constraints (see docs/DEVELOPMENT-PLAN.md §4 for the audit style):
+ * Design constraints (same discipline as the bubble sheet):
  *
  * - **Only literal host markers.** Both selectors anchor on `data-*` attributes
  *   DSH writes verbatim, never on CSS-module hash classes.
  * - **Wash, not repaint.** `background-image` paints a translucent overlay
- *   *above* the host's own fill, so the host's surface colour still shows
- *   through and the result adapts to both themes without reading a token.
+ *   *above* the host's own fill, so the host surface still shows through.
  *   Geometry (radius, padding, shadow) is untouched — Deference: the composer
  *   is a tool, the bubble is the content.
+ * - **Per-theme strength.** DSH flips its tokens on `body[data-ds-dark-theme]`,
+ *   so the dark branch reads a second pair of properties: the same alpha over a
+ *   near-black fill is invisible, and pulling it up in the light branch would
+ *   turn the light theme muddy.
+ * - **No caret colour.** The text caret stays on the system value: colouring it
+ *   with a user-chosen hue dropped it to 1.88:1 on the dark input surface and
+ *   made typing hard to follow. Legibility outranks decoration.
  * - **Inert when off.** Every declaration falls back to the host's own value:
- *   `none` for the image, `--dsw-alias-border-l2` for the stroke (the exact
- *   colour the host sets on that element) and `auto` for the caret.
- * - **No `!important`**, same rule as the bubble sheet: if a future host
- *   raises specificity, colour loss is the failure mode — never mis-paint.
+ *   `none` for the image and `--dsw-alias-border-l2` for the stroke (the exact
+ *   colour the host sets on that element).
+ * - **No `!important`**: if a future host raises specificity, colour loss is
+ *   the failure mode — never mis-paint.
  */
 export const INPUT_TINT_CSS =
   `${COMPOSER_CARD_SELECTOR}{` +
   `background-image:var(${VAR_INPUT_WASH}, none);` +
   `--dsw-elevation-stroke-color:var(${VAR_INPUT_STROKE}, var(--dsw-alias-border-l2))}` +
-  `${COMPOSER_INPUT_SELECTOR}{caret-color:var(${VAR_INPUT_SOURCE}, auto)}`
+  `body[data-ds-dark-theme] ${COMPOSER_CARD_SELECTOR}{` +
+  `background-image:var(${VAR_INPUT_WASH_DARK}, none);` +
+  `--dsw-elevation-stroke-color:var(${VAR_INPUT_STROKE_DARK}, var(--dsw-alias-border-l2))}`

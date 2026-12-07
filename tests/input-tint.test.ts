@@ -1,8 +1,9 @@
 /**
- * The composer tint: the contract locked in `protocol.ts` plus the binder that
- * writes it. Everything here runs in the plain node environment, so the binder
- * is exercised against a minimal fake `documentElement` — same approach as the
- * stylesheet lifecycle test.
+ * The composer tint: the stylesheet contract, the binder that writes it, and
+ * the store helpers that pick its colour.
+ *
+ * The surfaces under test are the *typing area* (`data-composer-card`) — never
+ * the sent bubbles — and the caret is deliberately left on the system colour.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { rgbaFromHex } from '../src/shared/hex.ts'
@@ -11,31 +12,33 @@ import {
   COMPOSER_INPUT_SELECTOR,
   INPUT_TINT_CSS,
   INPUT_TINT_STROKE_ALPHA,
+  INPUT_TINT_STROKE_ALPHA_DARK,
   INPUT_TINT_WASH_ALPHA,
-  VAR_INPUT_SOURCE,
+  INPUT_TINT_WASH_ALPHA_DARK,
   VAR_INPUT_STROKE,
+  VAR_INPUT_STROKE_DARK,
   VAR_INPUT_WASH,
+  VAR_INPUT_WASH_DARK,
 } from '../src/shared/protocol.ts'
 import { createColorBinding } from '../src/client/color-binding.ts'
-import type { SettingsView } from '../src/client/store.ts'
+import { decodeInputMode, effectiveInputColor, type SettingsView } from '../src/client/store.ts'
 
 describe('composer tint stylesheet', () => {
-  it('anchors on the two literal host markers, never on hash classes', () => {
+  it('anchors on the literal host markers, never on hash classes', () => {
     expect(COMPOSER_CARD_SELECTOR).toBe('[data-composer-card]')
     expect(COMPOSER_INPUT_SELECTOR).toBe('[data-composer-input]')
     expect(INPUT_TINT_CSS).toContain(`${COMPOSER_CARD_SELECTOR}{`)
-    expect(INPUT_TINT_CSS).toContain(`${COMPOSER_INPUT_SELECTOR}{`)
     // A CSS-module hash (`_card_1sgyj_1`) would never survive a rebuild.
     expect(INPUT_TINT_CSS).not.toMatch(/\.[_a-zA-Z]+\d+_[a-z0-9]+/)
   })
 
-  it('stays inert when the plugin writes nothing', () => {
-    // Every declaration must name a host-native fallback, so switching the
-    // feature off restores the host pixel-for-pixel.
-    expect(INPUT_TINT_CSS).toContain(`var(${VAR_INPUT_WASH}, none)`)
-    expect(INPUT_TINT_CSS).toContain(`var(${VAR_INPUT_STROKE}, var(--dsw-alias-border-l2))`)
-    expect(INPUT_TINT_CSS).toContain(`caret-color:var(${VAR_INPUT_SOURCE}, auto)`)
-    expect(INPUT_TINT_CSS).not.toContain('!important')
+  it('never styles the composer input element or its caret', () => {
+    // The caret went back to the system colour: colouring it dropped the
+    // caret to 1.88:1 on the dark input surface, which made typing hard to
+    // follow. The input marker must therefore not appear in the sheet.
+    expect(INPUT_TINT_CSS).not.toContain(`${COMPOSER_INPUT_SELECTOR}{`)
+    expect(INPUT_TINT_CSS).not.toContain('caret-color')
+    expect(COMPOSER_INPUT_SELECTOR).toBe('[data-composer-input]')
   })
 
   it('paints an image layer instead of replacing the host fill', () => {
@@ -44,6 +47,22 @@ describe('composer tint stylesheet', () => {
     expect(INPUT_TINT_CSS).toContain('background-image:')
     expect(INPUT_TINT_CSS).not.toContain('background-color:')
     expect(INPUT_TINT_CSS).not.toContain('border-radius')
+  })
+
+  it('strengthens the wash through the dark-theme attribute', () => {
+    // DSH flips its tokens on `body[data-ds-dark-theme]`, so the dark branch is
+    // a second identical rule reading a second pair of properties.
+    expect(INPUT_TINT_CSS).toContain(`body[data-ds-dark-theme] ${COMPOSER_CARD_SELECTOR}{`)
+    expect(INPUT_TINT_WASH_ALPHA_DARK).toBeGreaterThan(INPUT_TINT_WASH_ALPHA)
+    expect(INPUT_TINT_STROKE_ALPHA_DARK).toBeGreaterThan(INPUT_TINT_STROKE_ALPHA)
+  })
+
+  it('stays inert when the plugin writes nothing', () => {
+    expect(INPUT_TINT_CSS).toContain(`var(${VAR_INPUT_WASH}, none)`)
+    expect(INPUT_TINT_CSS).toContain(`var(${VAR_INPUT_WASH_DARK}, none)`)
+    expect(INPUT_TINT_CSS).toContain(`var(${VAR_INPUT_STROKE}, var(--dsw-alias-border-l2))`)
+    expect(INPUT_TINT_CSS).toContain(`var(${VAR_INPUT_STROKE_DARK}, var(--dsw-alias-border-l2))`)
+    expect(INPUT_TINT_CSS).not.toContain('!important')
   })
 })
 
@@ -102,35 +121,68 @@ const baseView: SettingsView = {
   bubbleColor: '#2C6732',
   textMode: 'auto',
   textColor: '#FFFFFF',
-  inputTint: true,
+  inputMode: 'follow',
+  inputColor: '#805B26',
 }
+
+describe('composer tint colour source', () => {
+  it('follows the bubble colour in follow mode', () => {
+    expect(effectiveInputColor({ ...baseView, inputMode: 'follow' })).toBe('#2C6732')
+  })
+
+  it('uses its own colour in custom mode', () => {
+    expect(effectiveInputColor({ ...baseView, inputMode: 'custom' })).toBe('#805B26')
+  })
+
+  it('decodes an unusable mode back to follow', () => {
+    expect(decodeInputMode(undefined)).toBe('follow')
+    expect(decodeInputMode('nope')).toBe('follow')
+    expect(decodeInputMode('off')).toBe('off')
+    expect(decodeInputMode('custom')).toBe('custom')
+  })
+})
 
 describe('composer tint binding', () => {
   afterEach(withoutFakeDocument)
 
-  it('writes the wash, stroke and caret from the bubble colour', () => {
+  it('writes both theme variants from the followed bubble colour', () => {
     const { properties } = withFakeSurface()
-    const binding = createColorBinding()
-    binding.apply(baseView)
+    createColorBinding().apply(baseView)
 
-    const wash = rgbaFromHex('#2C6732', INPUT_TINT_WASH_ALPHA)
-    expect(properties.get(VAR_INPUT_WASH)).toBe(`linear-gradient(${wash}, ${wash})`)
+    const light = rgbaFromHex('#2C6732', INPUT_TINT_WASH_ALPHA)
+    const dark = rgbaFromHex('#2C6732', INPUT_TINT_WASH_ALPHA_DARK)
+    expect(properties.get(VAR_INPUT_WASH)).toBe(`linear-gradient(${light}, ${light})`)
+    expect(properties.get(VAR_INPUT_WASH_DARK)).toBe(`linear-gradient(${dark}, ${dark})`)
     expect(properties.get(VAR_INPUT_STROKE)).toBe(rgbaFromHex('#2C6732', INPUT_TINT_STROKE_ALPHA))
-    expect(properties.get(VAR_INPUT_SOURCE)).toBe('#2C6732')
+    expect(properties.get(VAR_INPUT_STROKE_DARK)).toBe(
+      rgbaFromHex('#2C6732', INPUT_TINT_STROKE_ALPHA_DARK),
+    )
+    // The caret stays the system's own business.
+    expect([...properties.keys()].some((key) => key.includes('caret'))).toBe(false)
   })
 
-  it('removes every tint property when the switch is off', () => {
+  it('switches to its own colour in custom mode', () => {
+    const { properties } = withFakeSurface()
+    createColorBinding().apply({ ...baseView, inputMode: 'custom' })
+
+    const light = rgbaFromHex('#805B26', INPUT_TINT_WASH_ALPHA)
+    expect(properties.get(VAR_INPUT_WASH)).toBe(`linear-gradient(${light}, ${light})`)
+    // The bubble contract is independent and keeps the bubble colour.
+    expect(properties.get('--cealum-tint-user-bg')).toBe('#2C6732')
+  })
+
+  it('removes every tint property when the mode is off', () => {
     const { properties } = withFakeSurface()
     const binding = createColorBinding()
 
     binding.apply(baseView)
-    expect(properties.size).toBeGreaterThan(3)
+    expect(properties.size).toBeGreaterThan(4)
 
-    binding.apply({ ...baseView, inputTint: false })
+    binding.apply({ ...baseView, inputMode: 'off' })
     expect(properties.has(VAR_INPUT_WASH)).toBe(false)
+    expect(properties.has(VAR_INPUT_WASH_DARK)).toBe(false)
     expect(properties.has(VAR_INPUT_STROKE)).toBe(false)
-    expect(properties.has(VAR_INPUT_SOURCE)).toBe(false)
-    // The bubble contract is untouched by the composer switch.
+    expect(properties.has(VAR_INPUT_STROKE_DARK)).toBe(false)
     expect(properties.get('--cealum-tint-user-bg')).toBe('#2C6732')
   })
 
@@ -152,6 +204,6 @@ describe('composer tint binding', () => {
 
     binding.dispose()
     expect(properties.get(VAR_INPUT_WASH)).toBe('inherit-previous')
-    expect(properties.has(VAR_INPUT_SOURCE)).toBe(false)
+    expect(properties.has(VAR_INPUT_WASH_DARK)).toBe(false)
   })
 })

@@ -25,7 +25,12 @@ export const SECTION_CSS = `
 .cealum-tint-rowlabel{display:flex;flex-direction:column;gap:2px;min-width:0}
 .cealum-tint-rowtitle{font-size:13px;font-weight:600}
 .cealum-tint-rowhint{font-size:12px;color:var(--dsw-alias-label-secondary)}
-.cealum-tint-preview-stage{display:flex;justify-content:flex-end;padding:14px 16px;border:1px dashed var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-layer-2)}
+.cealum-tint-statusrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.cealum-tint-summary{font-size:12px;color:var(--dsw-alias-label-secondary)}
+.cealum-tint-grouptitle{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--dsw-alias-label-tertiary)}
+.cealum-tint-preview-stage{position:sticky;top:8px;z-index:2;display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px dashed var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-layer-2)}
+.cealum-tint-preview-bubble{display:flex;justify-content:flex-end}
+.cealum-tint-preview-composer{display:flex;align-items:center;min-height:42px;padding:10px 14px;border-radius:var(--dsw-radius-panel);background-color:var(--dsw-specific-input-major);color:var(--dsw-alias-label-tertiary);font-size:13px}
 .cealum-tint-presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .cealum-tint-swatch{appearance:none;display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:10px;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;cursor:pointer}
 .cealum-tint-swatch:hover{background:var(--dsw-alias-interactive-bg-hover)}
@@ -37,7 +42,6 @@ export const SECTION_CSS = `
 .cealum-tint-invalid{font-size:12px;color:var(--dsw-alias-label-error)}
 .cealum-tint-contrast{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dsw-alias-label-secondary)}
 .cealum-tint-gradepill{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid var(--dsw-alias-border-l2)}
-.cealum-tint-reset{align-self:flex-start;display:flex;flex-direction:column;gap:4px}
 `.trim()
 
 /**

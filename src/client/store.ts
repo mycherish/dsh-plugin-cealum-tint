@@ -18,10 +18,14 @@ import {
 } from '../shared/presets.ts'
 import {
   DEFAULT_BUBBLE_COLOR,
+  DEFAULT_INPUT_COLOR,
+  DEFAULT_INPUT_MODE,
   DEFAULT_PRESET,
   DEFAULT_TEXT_COLOR,
   DEFAULT_TEXT_MODE,
   FIELD,
+  INPUT_MODES,
+  type InputMode,
   type TextMode,
 } from '../shared/protocol.ts'
 
@@ -32,7 +36,8 @@ export interface SettingsView {
   bubbleColor: string
   textMode: TextMode
   textColor: string
-  inputTint: boolean
+  inputMode: InputMode
+  inputColor: string
 }
 
 /** Minimal `ConfigForm` surface this store needs. */
@@ -74,7 +79,8 @@ export function decodeSettings(value: unknown): SettingsView {
     bubbleColor,
     textMode,
     textColor,
-    inputTint: record[FIELD.inputTint] !== false,
+    inputMode: decodeInputMode(record[FIELD.inputMode]),
+    inputColor: normalizeHex(record[FIELD.inputColor]) ?? DEFAULT_INPUT_COLOR,
   }
 }
 
@@ -87,6 +93,24 @@ export function effectiveTextColor(view: SettingsView): string {
   if (view.textMode === 'custom')
     return normalizeHex(view.textColor) ?? autoTextColor(view.bubbleColor)
   return autoTextColor(view.bubbleColor)
+}
+
+/**
+ * Decode the composer colour mode, defaulting anything unusable to `follow`.
+ * @param value - raw stored value.
+ * @returns a valid {@link InputMode}.
+ */
+export function decodeInputMode(value: unknown): InputMode {
+  return INPUT_MODES.includes(value as InputMode) ? (value as InputMode) : DEFAULT_INPUT_MODE
+}
+
+/**
+ * The colour painted behind the composer text.
+ * @param view - current settings.
+ * @returns upper-case `#RRGGBB`; the bubble colour in `follow` mode.
+ */
+export function effectiveInputColor(view: SettingsView): string {
+  return view.inputMode === 'custom' ? view.inputColor : view.bubbleColor
 }
 
 /**
@@ -186,7 +210,8 @@ export function createSettingsStore(form: ConfigFormLike): SettingsStore {
         bubbleColor: DEFAULT_BUBBLE_COLOR,
         textMode: DEFAULT_TEXT_MODE,
         textColor: DEFAULT_TEXT_COLOR,
-        inputTint: true,
+        inputMode: DEFAULT_INPUT_MODE,
+        inputColor: DEFAULT_INPUT_COLOR,
       }
       publish(defaults)
       const fields = [
@@ -195,7 +220,8 @@ export function createSettingsStore(form: ConfigFormLike): SettingsStore {
         FIELD.bubbleColor,
         FIELD.textMode,
         FIELD.textColor,
-        FIELD.inputTint,
+        FIELD.inputMode,
+        FIELD.inputColor,
       ]
       await write(fields.map((field) => () => form.unset(field)))
     },
