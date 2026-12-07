@@ -173,6 +173,24 @@ export function SettingsSection(props: SectionProps): React.ReactElement {
       </div>
 
       <div className="cealum-tint-card">
+        <div className="cealum-tint-row">
+          <div className="cealum-tint-rowlabel">
+            <span className="cealum-tint-rowtitle">{t('inputTint.label')}</span>
+            <span className="cealum-tint-rowhint">{t('inputTint.hint')}</span>
+          </div>
+          {Switch !== undefined ? (
+            <Switch checked={view.inputTint} onChange={(next) => patch({ inputTint: next })} />
+          ) : (
+            <input
+              type="checkbox"
+              checked={view.inputTint}
+              onChange={(event) => patch({ inputTint: event.target.checked })}
+            />
+          )}
+        </div>
+      </div>
+
+      <div className="cealum-tint-card">
         <span className="cealum-tint-rowtitle">{t('presets.label')}</span>
         <div className="cealum-tint-presets" role="group" aria-label={t('presets.label')}>
           {PRESETS.map((preset) => (

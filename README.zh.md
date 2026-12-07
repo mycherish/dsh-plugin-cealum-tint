@@ -3,7 +3,8 @@
 [English](README.md) | **简体中文**
 
 在 DeepSeek Harness 中为你**自己发送**的消息气泡着色——默认深绿，
-也可以选任何颜色。AI 回复、工具卡片、思考与输入框保持原生不变。
+也可以选任何颜色。输入框可用同一颜色轻染（可关闭），
+AI 回复、工具卡片与思考保持原生不变。
 
 **源码仓库**：<https://github.com/mycherish/dsh-plugin-cealum-tint> ·
 问题反馈：<https://github.com/mycherish/dsh-plugin-cealum-tint/issues>

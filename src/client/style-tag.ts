@@ -8,7 +8,7 @@
  * crashed client half (`removeOwnedStyles` in `dsh-client-modules`), so the
  * markers below are both documentation and the cleanup contract.
  */
-import { BUBBLE_CSS, PLUGIN_ID, QUESTION_REPLY_CSS } from '../shared/protocol.ts'
+import { BUBBLE_CSS, INPUT_TINT_CSS, PLUGIN_ID, QUESTION_REPLY_CSS } from '../shared/protocol.ts'
 
 /**
  * Styles for the plugin's own settings page. Strictly scoped under the
@@ -59,17 +59,20 @@ export function installStyleTag(css: string, logicalName: string): () => void {
 
 /**
  * Install every stylesheet the plugin owns: the manual-message bubble rule,
- * the answered question-reply rule, then the settings-page chrome. All three
- * carry the plugin marker so a crashed client half leaves nothing behind
- * (DSH's `removeOwnedStyles` also sweeps `data-plugin="cealum-tint"` tags).
- * @returns the disposer removing all three elements.
+ * the answered question-reply rule, the composer tint, then the settings-page
+ * chrome. All four carry the plugin marker so a crashed client half leaves
+ * nothing behind (DSH's `removeOwnedStyles` also sweeps
+ * `data-plugin="cealum-tint"` tags).
+ * @returns the disposer removing all four elements.
  */
 export function installStyleSheets(): () => void {
   const bubble = installStyleTag(BUBBLE_CSS, `${PLUGIN_ID}/user-bubble.css`)
   const questionReply = installStyleTag(QUESTION_REPLY_CSS, `${PLUGIN_ID}/question-reply.css`)
+  const inputTint = installStyleTag(INPUT_TINT_CSS, `${PLUGIN_ID}/input-tint.css`)
   const section = installStyleTag(SECTION_CSS, `${PLUGIN_ID}/section.css`)
   return () => {
     section()
+    inputTint()
     questionReply()
     bubble()
   }

@@ -18,8 +18,11 @@ export const en = {
   'compat.ok': 'Compatible with this DSH version.',
 
   'toggle.label': 'Custom bubble colour',
-  'toggle.hint':
-    'Applies to messages you send. Replies, tool calls and the composer stay untouched.',
+  'toggle.hint': 'Applies to messages you send. Replies and tool calls stay untouched.',
+
+  'inputTint.label': 'Tint the composer',
+  'inputTint.hint':
+    'Washes the input area with your bubble colour — low opacity, so the editor stays quiet.',
 
   'presets.label': 'Presets',
   'preset.deep-green': 'Deep Green',
@@ -70,7 +73,10 @@ export const zh: Record<CealumTintKey, string> = {
   'compat.ok': '与当前 DSH 版本兼容。',
 
   'toggle.label': '启用自定义气泡配色',
-  'toggle.hint': '只作用于你发送的消息；AI 回复、工具调用与输入框保持原样。',
+  'toggle.hint': '只作用于你发送的消息；AI 回复与工具调用保持原样。',
+
+  'inputTint.label': '输入框跟随气泡色',
+  'inputTint.hint': '用气泡色轻染输入区背景与描边，低不透明度，不抢正文。',
 
   'presets.label': '预设颜色',
   'preset.deep-green': '深绿',

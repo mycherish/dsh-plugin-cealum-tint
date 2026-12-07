@@ -32,6 +32,7 @@ export interface SettingsView {
   bubbleColor: string
   textMode: TextMode
   textColor: string
+  inputTint: boolean
 }
 
 /** Minimal `ConfigForm` surface this store needs. */
@@ -73,6 +74,7 @@ export function decodeSettings(value: unknown): SettingsView {
     bubbleColor,
     textMode,
     textColor,
+    inputTint: record[FIELD.inputTint] !== false,
   }
 }
 
@@ -184,6 +186,7 @@ export function createSettingsStore(form: ConfigFormLike): SettingsStore {
         bubbleColor: DEFAULT_BUBBLE_COLOR,
         textMode: DEFAULT_TEXT_MODE,
         textColor: DEFAULT_TEXT_COLOR,
+        inputTint: true,
       }
       publish(defaults)
       const fields = [
@@ -192,6 +195,7 @@ export function createSettingsStore(form: ConfigFormLike): SettingsStore {
         FIELD.bubbleColor,
         FIELD.textMode,
         FIELD.textColor,
+        FIELD.inputTint,
       ]
       await write(fields.map((field) => () => form.unset(field)))
     },

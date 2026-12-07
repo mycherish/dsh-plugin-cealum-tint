@@ -80,3 +80,20 @@ export function formatHex(rgb: Rgb): string {
       .padStart(2, '0')
   return `#${part(rgb.r)}${part(rgb.g)}${part(rgb.b)}`.toUpperCase()
 }
+
+/**
+ * Serialise a HEX colour as an `rgba()` string with the given opacity.
+ *
+ * Used by the composer tint: the wash is computed here rather than with CSS
+ * `color-mix()` so the exact value is unit-testable and independent of the
+ * browser's colour-mix support.
+ * @param value - `#RGB` or `#RRGGBB`.
+ * @param alpha - opacity in the 0–1 range (clamped).
+ * @returns the `rgba()` string, or `null` when the colour is not accepted.
+ */
+export function rgbaFromHex(value: unknown, alpha: number): string | null {
+  const rgb = parseHex(value)
+  if (rgb === null) return null
+  const clamped = Math.max(0, Math.min(1, alpha))
+  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${Number(clamped.toFixed(3))})`
+}

@@ -28,10 +28,11 @@ describe('protocol contract', () => {
     expect(VAR_BUBBLE_FG).toBe('--cealum-tint-user-fg')
   })
 
-  it('declares the five field names', () => {
+  it('declares the six field names', () => {
     expect(Object.keys(FIELD).sort()).toEqual([
       'bubbleColor',
       'enabled',
+      'inputTint',
       'preset',
       'textColor',
       'textMode',
@@ -50,6 +51,7 @@ describe('Config schema', () => {
     expect(resolved[FIELD.bubbleColor]!.get()).toBe('#2C6732')
     expect(resolved[FIELD.textMode]!.get()).toBe('auto')
     expect(resolved[FIELD.textColor]!.get()).toBe('#FFFFFF')
+    expect(resolved[FIELD.inputTint]!.get()).toBe(true)
   })
 
   it('accepts a full valid section (volatile fields stay references)', () => {
@@ -59,10 +61,12 @@ describe('Config schema', () => {
       bubbleColor: '#245B82',
       textMode: 'custom',
       textColor: '#Fa0',
+      inputTint: false,
     }) as VolatileSection
     expect(resolved[FIELD.enabled]!.get()).toBe(false)
     expect(resolved[FIELD.preset]!.get()).toBe('ocean-blue')
     expect(resolved[FIELD.textMode]!.get()).toBe('custom')
+    expect(resolved[FIELD.inputTint]!.get()).toBe(false)
     // Raw values on the wire are still HEX-shaped; the client's store is the
     // component that normalises them to upper-case #RRGGBB.
     expect(String(resolved[FIELD.textColor]!.get())).toMatch(/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/)
@@ -97,8 +101,15 @@ describe('Config schema', () => {
     for (const name of names) {
       expect(dict![name]!.meta?.volatile, `field ${name} must be volatile`).toBe(true)
     }
-    // And the selection must be exactly the five fields.
-    expect(names.sort()).toEqual(['bubbleColor', 'enabled', 'preset', 'textColor', 'textMode'])
+    // And the selection must be exactly the six fields.
+    expect(names.sort()).toEqual([
+      'bubbleColor',
+      'enabled',
+      'inputTint',
+      'preset',
+      'textColor',
+      'textMode',
+    ])
   })
 
   it('mirrors the defaults as frozen plain data', () => {
@@ -108,6 +119,7 @@ describe('Config schema', () => {
       bubbleColor: '#2C6732',
       textMode: 'auto',
       textColor: '#FFFFFF',
+      inputTint: true,
     })
     expect(Object.isFrozen(CONFIG_DEFAULTS)).toBe(true)
     expect(PRESET_VALUES).toContain(DEFAULT_PRESET)

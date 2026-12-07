@@ -78,7 +78,16 @@ describe('decodeSettings', () => {
       bubbleColor: '#2C6732',
       textMode: 'custom',
       textColor: '#FFAA00',
+      inputTint: true,
     })
+  })
+
+  it('treats the composer tint as on unless explicitly switched off', () => {
+    expect(decodeSettings({}).inputTint).toBe(true)
+    expect(decodeSettings({ inputTint: true }).inputTint).toBe(true)
+    expect(decodeSettings({ inputTint: false }).inputTint).toBe(false)
+    // Garbage must not flip it off: only an explicit `false` does.
+    expect(decodeSettings({ inputTint: 'nope' }).inputTint).toBe(true)
   })
 
   it('derives preset from an unrecognised colour', () => {
@@ -168,7 +177,7 @@ describe('createSettingsStore', () => {
     await store.reset()
     expect(store.getSnapshot()).toEqual(CONFIG_DEFAULTS)
     const kinds = harness.ops.map((op) => op.kind)
-    expect(kinds).toHaveLength(5)
+    expect(kinds).toHaveLength(6)
     expect(new Set(kinds)).toEqual(new Set(['unset']))
   })
 

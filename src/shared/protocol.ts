@@ -28,6 +28,36 @@ export const VAR_BUBBLE_BG = '--cealum-tint-user-bg'
 /** Custom property carrying the bubble text colour. */
 export const VAR_BUBBLE_FG = '--cealum-tint-user-fg'
 
+/**
+ * Custom property carrying the composer wash, as a complete `background-image`
+ * value (a two-stop gradient of one translucent colour). Absent → the rule
+ * falls back to `none`, i.e. exactly the host's own input fill.
+ */
+export const VAR_INPUT_WASH = '--cealum-tint-input-wash'
+/** Custom property carrying the composer stroke colour. */
+export const VAR_INPUT_STROKE = '--cealum-tint-input-stroke'
+/** Custom property carrying the composer caret colour. */
+export const VAR_INPUT_SOURCE = '--cealum-tint-input-source'
+
+/**
+ * The composer card: the element that paints the input surface. DSH marks it
+ * with the literal attribute `data-composer-card`
+ * (`dsh-client-ui-conversation/src/client/skeleton/InputBar.tsx`); its own
+ * declaration is `background: var(--dsw-specific-input-major)` plus
+ * `--dsw-elevation-stroke-color: var(--dsw-alias-border-l2)`.
+ */
+export const COMPOSER_CARD_SELECTOR = '[data-composer-card]'
+
+/** The composer's editable root (carries `role="textbox"` and `data-composer-input`). */
+export const COMPOSER_INPUT_SELECTOR = '[data-composer-input]'
+
+/** Opacity of the composer wash: quiet by design, it must never out-shout a bubble. */
+export const INPUT_TINT_WASH_ALPHA = 0.14
+/** Opacity of the composer stroke accent. */
+export const INPUT_TINT_STROKE_ALPHA = 0.3
+/** Default for the composer-tint switch. */
+export const DEFAULT_INPUT_TINT = true
+
 /** The only manual-message selector the plugin styles. */
 export const BUBBLE_SELECTOR = 'div[data-message-bubble]'
 
@@ -68,6 +98,7 @@ export const FIELD = {
   bubbleColor: 'bubbleColor',
   textMode: 'textMode',
   textColor: 'textColor',
+  inputTint: 'inputTint',
 } as const
 
 /** Text colour modes. */
@@ -109,3 +140,27 @@ export const BUBBLE_CSS = `${BUBBLE_SELECTOR}{background-color:var(${VAR_BUBBLE_
  * removed by the same disposer (see `style-tag.ts`).
  */
 export const QUESTION_REPLY_CSS = `${QUESTION_REPLY_SELECTOR}{background-color:var(${VAR_BUBBLE_BG}, var(--dsw-specific-bubble));color:var(${VAR_BUBBLE_FG}, var(--dsw-alias-label-primary))}`
+
+/**
+ * The composer-tint stylesheet: the input surface follows the bubble colour.
+ *
+ * Design constraints (see docs/DEVELOPMENT-PLAN.md §4 for the audit style):
+ *
+ * - **Only literal host markers.** Both selectors anchor on `data-*` attributes
+ *   DSH writes verbatim, never on CSS-module hash classes.
+ * - **Wash, not repaint.** `background-image` paints a translucent overlay
+ *   *above* the host's own fill, so the host's surface colour still shows
+ *   through and the result adapts to both themes without reading a token.
+ *   Geometry (radius, padding, shadow) is untouched — Deference: the composer
+ *   is a tool, the bubble is the content.
+ * - **Inert when off.** Every declaration falls back to the host's own value:
+ *   `none` for the image, `--dsw-alias-border-l2` for the stroke (the exact
+ *   colour the host sets on that element) and `auto` for the caret.
+ * - **No `!important`**, same rule as the bubble sheet: if a future host
+ *   raises specificity, colour loss is the failure mode — never mis-paint.
+ */
+export const INPUT_TINT_CSS =
+  `${COMPOSER_CARD_SELECTOR}{` +
+  `background-image:var(${VAR_INPUT_WASH}, none);` +
+  `--dsw-elevation-stroke-color:var(${VAR_INPUT_STROKE}, var(--dsw-alias-border-l2))}` +
+  `${COMPOSER_INPUT_SELECTOR}{caret-color:var(${VAR_INPUT_SOURCE}, auto)}`

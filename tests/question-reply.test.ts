@@ -154,10 +154,11 @@ describe('question-reply lifecycle', () => {
     const tags = withFakeDocument()
     installStyleSheets()
 
-    expect(tags).toHaveLength(3)
+    expect(tags).toHaveLength(4)
     expect(tags.map((tag) => tag.dataset.pluginCss)).toEqual([
       'cealum-tint/user-bubble.css',
       'cealum-tint/question-reply.css',
+      'cealum-tint/input-tint.css',
       'cealum-tint/section.css',
     ])
     for (const tag of tags) {
@@ -173,14 +174,14 @@ describe('question-reply lifecycle', () => {
     const tags = withFakeDocument()
 
     const dispose = installStyleSheets()
-    expect(tags).toHaveLength(3)
+    expect(tags).toHaveLength(4)
 
     dispose()
     expect(tags).toHaveLength(0)
 
-    // Re-enabling installs the same three sheets again, question-reply included.
+    // Re-enabling installs the same four sheets again, question-reply included.
     const disposeAgain = installStyleSheets()
-    expect(tags).toHaveLength(3)
+    expect(tags).toHaveLength(4)
     expect(tags[1]!.dataset.pluginCss).toBe('cealum-tint/question-reply.css')
     expect(tags[1]!.textContent).toBe(QUESTION_REPLY_CSS)
 

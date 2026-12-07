@@ -3,8 +3,9 @@
 **English** | [简体中文](README.zh.md)
 
 Colour the bubbles of the messages **you** send in DeepSeek Harness — deep
-green by default, anything you like after that. Replies, tool cards, thinking
-and the composer stay exactly as the app shipped them.
+green by default, anything you like after that. The composer can take the same
+colour as a quiet wash (switchable off); replies, tool cards and thinking stay
+exactly as the app shipped them.
 
 **Source**: <https://github.com/mycherish/dsh-plugin-cealum-tint> ·
 Issues: <https://github.com/mycherish/dsh-plugin-cealum-tint/issues>
@@ -145,6 +146,10 @@ saved settings to `deep-green`.
   (the ask/answer cards) get the very same custom bubble colour as your
   manual messages; unanswered cards, AI replies and approval cards stay
   untouched.
+- **Composer tint** — the input card takes the bubble colour as a translucent
+  wash plus a matching stroke and caret, painted over the host's own input
+  fill so both themes keep their surface; one switch turns it off, and every
+  declaration then falls back to the host's tokens.
 - **Live preview** rendered with the same `div[data-message-bubble]` seam the
   chat uses, so what you see is what the conversation gets.
 - **Switch off** at any time to restore native bubbles — the stylesheet's

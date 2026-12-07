@@ -9,7 +9,16 @@
  * flipping the config off, which removes both properties) restores the host's
  * own `var(--dsw-specific-bubble)` fallback through the stylesheet.
  */
-import { VAR_BUBBLE_BG, VAR_BUBBLE_FG } from '../shared/protocol.ts'
+import { rgbaFromHex } from '../shared/hex.ts'
+import {
+  INPUT_TINT_STROKE_ALPHA,
+  INPUT_TINT_WASH_ALPHA,
+  VAR_BUBBLE_BG,
+  VAR_BUBBLE_FG,
+  VAR_INPUT_SOURCE,
+  VAR_INPUT_STROKE,
+  VAR_INPUT_WASH,
+} from '../shared/protocol.ts'
 import { effectiveTextColor, type SettingsView } from './store.ts'
 
 /** The binding's write face. It never reads back mid-flight. */
@@ -32,7 +41,16 @@ export function createColorBinding(): ColorBinding {
   const originals: Originals = new Map([
     [VAR_BUBBLE_BG, surface.style.getPropertyValue(VAR_BUBBLE_BG)],
     [VAR_BUBBLE_FG, surface.style.getPropertyValue(VAR_BUBBLE_FG)],
+    [VAR_INPUT_WASH, surface.style.getPropertyValue(VAR_INPUT_WASH)],
+    [VAR_INPUT_STROKE, surface.style.getPropertyValue(VAR_INPUT_STROKE)],
+    [VAR_INPUT_SOURCE, surface.style.getPropertyValue(VAR_INPUT_SOURCE)],
   ])
+  const clearInputTint = (): void => {
+    surface.style.removeProperty(VAR_INPUT_WASH)
+    surface.style.removeProperty(VAR_INPUT_STROKE)
+    surface.style.removeProperty(VAR_INPUT_SOURCE)
+  }
+
   return {
     apply(view) {
       if (!view.enabled) {
@@ -41,10 +59,24 @@ export function createColorBinding(): ColorBinding {
         // repaint every bubble with the host's native colours.
         surface.style.removeProperty(VAR_BUBBLE_BG)
         surface.style.removeProperty(VAR_BUBBLE_FG)
+        clearInputTint()
         return
       }
       surface.style.setProperty(VAR_BUBBLE_BG, view.bubbleColor)
       surface.style.setProperty(VAR_BUBBLE_FG, effectiveTextColor(view))
+
+      // Composer tint: a translucent wash layered over the host's own input
+      // fill. Written as one complete `background-image` value so the muted
+      // alpha lives in `protocol.ts` and the CSS stays a pure fallback.
+      const wash = rgbaFromHex(view.bubbleColor, INPUT_TINT_WASH_ALPHA)
+      const stroke = rgbaFromHex(view.bubbleColor, INPUT_TINT_STROKE_ALPHA)
+      if (!view.inputTint || wash === null || stroke === null) {
+        clearInputTint()
+        return
+      }
+      surface.style.setProperty(VAR_INPUT_SOURCE, view.bubbleColor)
+      surface.style.setProperty(VAR_INPUT_WASH, `linear-gradient(${wash}, ${wash})`)
+      surface.style.setProperty(VAR_INPUT_STROKE, stroke)
     },
     dispose() {
       for (const [name, value] of originals) {
