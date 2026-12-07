@@ -30,8 +30,8 @@ Open **Plugins ▸ Add plugin** and enter any one of:
 
 | Entry | Example | Notes |
 |---|---|---|
-| npm package name | `dsh-plugin-cealum-tint` | newest rc; pin with `@0.1.0-rc.4` |
-| release tarball URL | `https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.4/…` | fetched directly, the registry is not asked |
+| npm package name | `dsh-plugin-cealum-tint` | newest rc; pin with `@0.1.0-rc.5` |
+| release tarball URL | `https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.5/…` | fetched directly, the registry is not asked |
 | Git repository URL | `https://github.com/mycherish/dsh-plugin-cealum-tint` | builds locally, see below |
 | Local directory | `/path/to/dsh-plugin-cealum-tint` | for working on the source |
 
@@ -64,7 +64,7 @@ the same update path — see [Update](#update).
 ### Install — npm (recommended)
 
 On either carrier: **Plugins ▸ Add plugin** → `dsh-plugin-cealum-tint`; pin a
-version with `dsh-plugin-cealum-tint@0.1.0-rc.4`. The package ships prebuilt
+version with `dsh-plugin-cealum-tint@0.1.0-rc.5`. The package ships prebuilt
 files, so it is usable immediately.
 
 The package is a pre-release; `latest` tracks the newest rc until 1.0.
@@ -96,7 +96,7 @@ Do not want to deal with builds? Use the npm route — it carries prebuilt files
 
 ### Install — release tarball / offline
 
-Download `dsh-plugin-cealum-tint-0.1.0-rc.4.tgz` from
+Download `dsh-plugin-cealum-tint-0.1.0-rc.5.tgz` from
 [Releases](https://github.com/mycherish/dsh-plugin-cealum-tint/releases) (the
 page lists its sha256).
 
@@ -108,7 +108,7 @@ directory instead. Non-desktop profiles can also use the CLI:
 ```sh
 # only for a non-desktop profile (e.g. web or a profile you created)
 dsh plugin --profile web add \
-  https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.4/dsh-plugin-cealum-tint-0.1.0-rc.4.tgz
+  https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.5/dsh-plugin-cealum-tint-0.1.0-rc.5.tgz
 ```
 
 ### After install
@@ -124,7 +124,7 @@ into the profile**, not on which entry point installed it:
 
 | Saved as | How to update |
 |---|---|
-| registry spec, e.g. `"dsh-plugin-cealum-tint": "^0.1.0-rc.4"` | **Plugins ▸ Installed ▸ open the plugin ▸ Versions ▸ Update** |
+| registry spec, e.g. `"dsh-plugin-cealum-tint": "^0.1.0-rc.5"` | **Plugins ▸ Installed ▸ open the plugin ▸ Versions ▸ Update** |
 | git spec pinned to a full 40-character commit | the **Discover** tab |
 | `link:`, local directory, `.tgz` file, git branch or tag | no update button — uninstall and reinstall |
 

@@ -28,8 +28,8 @@ Desktop 与 Web 只差一件事：从哪里装。
 
 | 填什么 | 例子 | 说明 |
 |---|---|---|
-| npm 包名 | `dsh-plugin-cealum-tint` | 装最新 rc；`dsh-plugin-cealum-tint@0.1.0-rc.4` 可固定版本 |
-| Release 包地址 | `https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.4/…` | 直连下载，不经过安装源 |
+| npm 包名 | `dsh-plugin-cealum-tint` | 装最新 rc；`dsh-plugin-cealum-tint@0.1.0-rc.5` 可固定版本 |
+| Release 包地址 | `https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.5/…` | 直连下载，不经过安装源 |
 | Git 仓库地址 | `https://github.com/mycherish/dsh-plugin-cealum-tint` | 会在本机构建，见下文 |
 | 本地目录 | `/path/to/dsh-plugin-cealum-tint` | 改源码时用 |
 
@@ -59,7 +59,7 @@ dsh plugin --profile web add dsh-plugin-cealum-tint
 ### 安装 —— npm（推荐）
 
 两种载体都一样：**侧栏「插件」▸「添加插件」**，填 `dsh-plugin-cealum-tint`；要固定
-版本就填 `dsh-plugin-cealum-tint@0.1.0-rc.4`。包内自带构建产物，装完即用。
+版本就填 `dsh-plugin-cealum-tint@0.1.0-rc.5`。包内自带构建产物，装完即用。
 
 npm 包当前为预发布状态；1.0 前 `latest` 跟随最新 rc。
 
@@ -90,7 +90,7 @@ onlyBuiltDependencies:
 ### 安装 —— Release 安装包 / 离线
 
 从 [Releases](https://github.com/mycherish/dsh-plugin-cealum-tint/releases) 下载
-`dsh-plugin-cealum-tint-0.1.0-rc.4.tgz`（页面附 sha256 校验值）。
+`dsh-plugin-cealum-tint-0.1.0-rc.5.tgz`（页面附 sha256 校验值）。
 
 这个渠道主要用于离线或 CI 场景。把包的完整地址粘进**侧栏「插件」▸「添加插件」**
 是可以的：`.tgz` 直链不经过安装源，所以本机必须能直接访问那个主机（或走代理）；
@@ -99,7 +99,7 @@ onlyBuiltDependencies:
 ```sh
 # 仅适用于非 desktop profile（例如 web 或自建 profile）
 dsh plugin --profile web add \
-  https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.4/dsh-plugin-cealum-tint-0.1.0-rc.4.tgz
+  https://github.com/mycherish/dsh-plugin-cealum-tint/releases/download/v0.1.0-rc.5/dsh-plugin-cealum-tint-0.1.0-rc.5.tgz
 ```
 
 ### 安装后
@@ -114,7 +114,7 @@ dsh plugin --profile web add \
 
 | 存成 | 怎么更新 |
 |---|---|
-| 注册表 spec，例如 `"dsh-plugin-cealum-tint": "^0.1.0-rc.4"` | **侧栏「插件」▸「已安装」▸ 打开该插件 ▸「版本」区块 ▸「更新」** |
+| 注册表 spec，例如 `"dsh-plugin-cealum-tint": "^0.1.0-rc.5"` | **侧栏「插件」▸「已安装」▸ 打开该插件 ▸「版本」区块 ▸「更新」** |
 | 固定到完整 40 位提交的 git spec | 「发现」标签页 |
 | `link:`、本地目录、`.tgz` 文件、git 分支或标签 | 没有更新按钮——卸载后重装 |
 

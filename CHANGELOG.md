@@ -5,6 +5,23 @@ Cealum Tint（云岫着色）—— 为 DeepSeek Harness 的用户气泡换色�
 版本采用 npm 预发布语义；1.0.0 前接口可能调整。
 All versions are npm pre-releases; expect API changes before 1.0.0.
 
+## [0.1.0-rc.5] — 2026-12-07
+
+选色体验与安装文档。Colour picking, and install docs that match what ships.
+
+- **输入区预设色板**：输入区「自定义」下新增与气泡卡相同的五个可点选色块，不再只能填十六进制；自带「用气泡的颜色」一键取色作为微调起点。
+  Clickable composer presets: Composer ▸ Custom now offers the same five swatches as the bubble card, so a colour no longer has to be typed as hex; "Use the bubble colour" seeds a tweak from the current bubble colour.
+- **色块显示真实结果**：输入区块用宿主 `--dsw-specific-input-major` 底色叠同组洗色 alpha（亮 0.14 / 暗 0.28）绘制，而不是画原始色值——否则会许诺一个输入区根本不会出现的颜色。
+  Chips show what the composer really paints: each one composites the host input fill with the same wash alphas the tint uses (0.14 light / 0.28 dark) instead of the raw hex, which would promise a colour the composer never renders.
+- **选中态与重名修复**：选中色块显示按亮度自动取黑/白的勾；气泡卡的十六进制框收进「其它…」之后，「自定义」与「自定义颜色」不再同时出现在一屏。
+  Selection and naming: the current pick carries a tick coloured from the chip's own luminance, and the bubble card's hex field now hides behind "Other…", so "Custom" and "Custom colour" no longer appear together.
+- **安装/更新文档按载体拆分**：Desktop 只走应用内「插件」页并附 CLI 被拒原文；Web 另有可用的 `dsh plugin` CLI。`.tgz` 直链由「尚未验证」改为支持；「更新」改按依赖形态判断（注册表 spec 走「版本」区块、固定提交的 git spec 走「发现」、`link:` 与本地目录只能重装），并说明 GUI 只管理当前 profile、预发布需开「显示预发布版本」。
+  Install/update docs split by carrier: the Desktop app installs in-app only (with the CLI refusal quoted), while a Web profile also accepts the `dsh plugin` CLI. A `.tgz` URL is now documented as supported instead of "not verified", and Update is described by how the dependency was saved — registry spec in the Versions block, commit-pinned git spec in Discover, `link:` and local directories by reinstalling — plus the profile scope and the pre-release toggle.
+- **中文 README 功能补齐**：中文功能列表此前缺整条「输入区着色」，已补；中英「功能」节同步色板说明。
+  README.zh.md gains the composer-tint feature bullet it was missing; both feature lists now document the swatches.
+
+验证 / Verified: 97/97 tests · `tsc --noEmit` strict · prettier clean · `npm pack` 清单断言通过。
+
 ## [0.1.0-rc.4] — 2026-12-07
 
 输入区着色与设置页可用性。Composer tinting, and a settings page you can actually use.
