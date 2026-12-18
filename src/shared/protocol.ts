@@ -42,13 +42,18 @@ export const VAR_INPUT_STROKE = '--cealum-tint-input-stroke'
 export const VAR_INPUT_STROKE_DARK = '--cealum-tint-input-stroke-dark'
 
 /**
- * The composer card: the element that paints the input surface. DSH marks it
- * with the literal attribute `data-composer-card`
+ * The composer card: the element that paints the input surface. DSH renders it
+ * as a `div` with the literal attribute `data-composer-card`
  * (`dsh-client-ui-conversation/src/client/skeleton/InputBar.tsx`); its own
  * declaration is `background: var(--dsw-specific-input-major)` plus
  * `--dsw-elevation-stroke-color: var(--dsw-alias-border-l2)`.
+ *
+ * The `div` is deliberate: since DSH 0.3, `DocumentStyles` mounts the host's
+ * CSS-module rule after the plugin's `<style>` tags, so a bare attribute
+ * selector tied with the host `.card` class (0,1,0) and lost on source order.
+ * Type + attribute gives the rule (0,1,1), like the bubble sheet.
  */
-export const COMPOSER_CARD_SELECTOR = '[data-composer-card]'
+export const COMPOSER_CARD_SELECTOR = 'div[data-composer-card]'
 
 /** The composer's editable root (carries `role="textbox"` and `data-composer-input`). */
 export const COMPOSER_INPUT_SELECTOR = '[data-composer-input]'
@@ -169,6 +174,11 @@ export const QUESTION_REPLY_CSS = `${QUESTION_REPLY_SELECTOR}{background-color:v
  *
  * - **Only literal host markers.** Both selectors anchor on `data-*` attributes
  *   DSH writes verbatim, never on CSS-module hash classes.
+ * - **Independent of stylesheet order.** The `div` in
+ *   {@link COMPOSER_CARD_SELECTOR} lifts the light rule to (0,1,1), above the
+ *   host's single-class `.card` rule; the dark rule is higher still. DSH 0.3's
+ *   `DocumentStyles` installs host CSS after the plugin, so an equal-specificity
+ *   selector would lose the wash.
  * - **Wash, not repaint.** `background-image` paints a translucent overlay
  *   *above* the host's own fill, so the host surface still shows through.
  *   Geometry (radius, padding, shadow) is untouched — Deference: the composer

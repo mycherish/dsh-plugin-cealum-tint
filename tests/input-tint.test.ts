@@ -23,13 +23,47 @@ import {
 import { createColorBinding } from '../src/client/color-binding.ts'
 import { decodeInputMode, effectiveInputColor, type SettingsView } from '../src/client/store.ts'
 
+type Specificity = readonly [number, number, number]
+
+/** Specificity of the simple type/attribute selectors this sheet is allowed to use. */
+function specificityOf(selector: string): Specificity {
+  const attributes = selector.match(/\[[^\]]+\]/g) ?? []
+  const types = selector.replace(/\[[^\]]+\]/g, ' ').match(/\b[a-z][\w-]*\b/gi) ?? []
+  return [0, attributes.length, types.length]
+}
+
+function compareSpecificity(a: Specificity, b: Specificity): number {
+  for (let index = 0; index < 3; index += 1) {
+    const left = a[index] ?? 0
+    const right = b[index] ?? 0
+    if (left !== right) return left - right
+  }
+  return 0
+}
+
 describe('composer tint stylesheet', () => {
   it('anchors on the literal host markers, never on hash classes', () => {
-    expect(COMPOSER_CARD_SELECTOR).toBe('[data-composer-card]')
+    expect(COMPOSER_CARD_SELECTOR).toBe('div[data-composer-card]')
     expect(COMPOSER_INPUT_SELECTOR).toBe('[data-composer-input]')
     expect(INPUT_TINT_CSS).toContain(`${COMPOSER_CARD_SELECTOR}{`)
     // A CSS-module hash (`_card_1sgyj_1`) would never survive a rebuild.
     expect(INPUT_TINT_CSS).not.toMatch(/\.[_a-zA-Z]+\d+_[a-z0-9]+/)
+  })
+
+  it('out-weighs the host card class by specificity, not source order', () => {
+    // Since DSH 0.3, DocumentStyles installs the host CSS-module `<style>`
+    // after this plugin's tags. The host `.card` selector (0,1,0) therefore
+    // wins any specificity tie, so each composer rule must beat a bare class.
+    const selectors = [...INPUT_TINT_CSS.matchAll(/([^{}]+)\{/g)].map((match) =>
+      (match[1] ?? '').trim(),
+    )
+    expect(selectors).toHaveLength(2)
+    for (const selector of selectors) {
+      expect(
+        compareSpecificity(specificityOf(selector), [0, 1, 0]),
+        `${selector} must out-weigh the host's single-class card rule`,
+      ).toBeGreaterThan(0)
+    }
   })
 
   it('never styles the composer input element or its caret', () => {
