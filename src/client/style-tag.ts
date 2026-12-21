@@ -10,6 +10,7 @@
  */
 import {
   BUBBLE_CSS,
+  GOAL_COMMAND_BUBBLE_CSS,
   INPUT_TINT_CSS,
   INPUT_TINT_WASH_ALPHA,
   INPUT_TINT_WASH_ALPHA_DARK,
@@ -73,20 +74,22 @@ export function installStyleTag(css: string, logicalName: string): () => void {
 
 /**
  * Install every stylesheet the plugin owns: the manual-message bubble rule,
- * the answered question-reply rule, the composer tint, then the settings-page
- * chrome. All four carry the plugin marker so a crashed client half leaves
- * nothing behind (DSH's `removeOwnedStyles` also sweeps
- * `data-plugin="cealum-tint"` tags).
- * @returns the disposer removing all four elements.
+ * the answered question-reply rule, the `/goal` command echo rule, the
+ * composer tint, then the settings-page chrome. All five carry the plugin
+ * marker so a crashed client half leaves nothing behind (DSH's
+ * `removeOwnedStyles` also sweeps `data-plugin="cealum-tint"` tags).
+ * @returns the disposer removing all five elements.
  */
 export function installStyleSheets(): () => void {
   const bubble = installStyleTag(BUBBLE_CSS, `${PLUGIN_ID}/user-bubble.css`)
   const questionReply = installStyleTag(QUESTION_REPLY_CSS, `${PLUGIN_ID}/question-reply.css`)
+  const goalCommand = installStyleTag(GOAL_COMMAND_BUBBLE_CSS, `${PLUGIN_ID}/goal-command.css`)
   const inputTint = installStyleTag(INPUT_TINT_CSS, `${PLUGIN_ID}/input-tint.css`)
   const section = installStyleTag(SECTION_CSS, `${PLUGIN_ID}/section.css`)
   return () => {
     section()
     inputTint()
+    goalCommand()
     questionReply()
     bubble()
   }

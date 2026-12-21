@@ -20,6 +20,7 @@ import {
   BUBBLE_CSS,
   BUBBLE_SELECTOR,
   CSS_PREFIX,
+  GOAL_COMMAND_BUBBLE_CSS,
   QUESTION_REPLY_CSS,
   QUESTION_REPLY_SELECTOR,
   VAR_BUBBLE_BG,
@@ -150,14 +151,15 @@ function withoutFakeDocument(): void {
 describe('question-reply lifecycle', () => {
   afterEach(withoutFakeDocument)
 
-  it('installs the question-reply sheet marked for the cleanup contract', () => {
+  it('installs every owned sheet marked for the cleanup contract', () => {
     const tags = withFakeDocument()
     installStyleSheets()
 
-    expect(tags).toHaveLength(4)
+    expect(tags).toHaveLength(5)
     expect(tags.map((tag) => tag.dataset.pluginCss)).toEqual([
       'cealum-tint/user-bubble.css',
       'cealum-tint/question-reply.css',
+      'cealum-tint/goal-command.css',
       'cealum-tint/input-tint.css',
       'cealum-tint/section.css',
     ])
@@ -166,24 +168,27 @@ describe('question-reply lifecycle', () => {
         'cealum-tint',
       )
     }
-    // The new tag carries exactly the answered rule — nothing else rides along.
+    // Each new tag carries exactly its own rule — nothing else rides along.
     expect(tags[1]!.textContent).toBe(QUESTION_REPLY_CSS)
+    expect(tags[2]!.textContent).toBe(GOAL_COMMAND_BUBBLE_CSS)
   })
 
   it('removes every installed style on disable and restores all on re-enable', () => {
     const tags = withFakeDocument()
 
     const dispose = installStyleSheets()
-    expect(tags).toHaveLength(4)
+    expect(tags).toHaveLength(5)
 
     dispose()
     expect(tags).toHaveLength(0)
 
-    // Re-enabling installs the same four sheets again, question-reply included.
+    // Re-enabling installs the same five sheets again, question-reply included.
     const disposeAgain = installStyleSheets()
-    expect(tags).toHaveLength(4)
+    expect(tags).toHaveLength(5)
     expect(tags[1]!.dataset.pluginCss).toBe('cealum-tint/question-reply.css')
     expect(tags[1]!.textContent).toBe(QUESTION_REPLY_CSS)
+    expect(tags[2]!.dataset.pluginCss).toBe('cealum-tint/goal-command.css')
+    expect(tags[2]!.textContent).toBe(GOAL_COMMAND_BUBBLE_CSS)
 
     disposeAgain()
     expect(tags).toHaveLength(0)

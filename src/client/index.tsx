@@ -3,7 +3,7 @@
  *
  * Responsibilities, in dependency order:
  * 1. register the plugin's locale dictionaries;
- * 2. install the two owned stylesheets (bubble rule + section chrome);
+ * 2. install the owned stylesheets (bubble rules + section chrome);
  * 3. open the configuration form for namespace `cealum-tint` and bind it to
  *    the optimistic store;
  * 4. wire the store to the colour binder (document-level custom properties);

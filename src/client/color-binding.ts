@@ -1,7 +1,7 @@
 /**
  * The colour binder: the one place that writes the plugin's custom properties,
- * on `document.documentElement` so every `div[data-message-bubble]` in the
- * document inherits them.
+ * on `document.documentElement` so every styled user bubble in the document
+ * inherits them.
  *
  * The values captured at creation time are restored exactly on dispose —
  * inline styles that existed before the plugin ran stay untouched, and inline

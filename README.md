@@ -209,6 +209,9 @@ saved settings to `deep-green`.
   (the ask/answer cards) get the very same custom bubble colour as your
   manual messages; unanswered cards, AI replies and approval cards stay
   untouched.
+- **`/goal` command echo** — the `/goal …` bubble echoed in the conversation
+  takes the same custom bubble colour as a manual message. Goal status bars and
+  turn-trigger notices keep their native styling.
 - **Composer tint** — the card you type in takes a translucent wash plus a
   matching stroke, painted over the host's own input fill so both themes keep
   their surface. It follows the bubble colour or uses a colour of its own, the
@@ -236,7 +239,7 @@ The bundle has two halves:
 - a **Host** entry that owns the `cealum-tint` configuration namespace
   (five `.volatile()` fields: `enabled`, `preset`, `bubbleColor`, `textMode`,
   `textColor`);
-- a **Client** half that injects two stylesheets —
+- a **Client** half that injects the bubble-colouring stylesheets —
 
   ```css
   /* manual user messages */
@@ -250,13 +253,20 @@ The bundle has two halves:
     background-color:var(--cealum-tint-user-bg, var(--dsw-specific-bubble));
     color:var(--cealum-tint-user-fg, var(--dsw-alias-label-primary));
   }
+
+  /* /goal command echo bubble */
+  [data-command-input] > div > div{
+    background-color:var(--cealum-tint-user-bg, var(--dsw-specific-bubble));
+    color:var(--cealum-tint-user-fg, var(--dsw-alias-label-primary));
+  }
   ```
 
   — plus two custom properties on the document element. No theme overrides,
-  no chat-node takeover, no history rewriting: the plugin styles exactly two
-  chat selectors (manual bubbles and answered question replies, sharing the
-  same declarations byte for byte) and touches exactly two custom properties
-  it names after itself.
+  no chat-node takeover, no history rewriting: the plugin styles exactly three
+  bubble selectors (manual bubbles, answered question replies, and the `/goal`
+  command echo, sharing the same declarations byte for byte) and touches
+  exactly two custom properties it names after itself. Goal status cards
+  (`[data-goal-bar]`, `[data-turn-trigger]`) are not bubbles and stay native.
 
 ## Compatibility self-check
 

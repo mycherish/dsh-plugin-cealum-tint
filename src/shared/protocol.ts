@@ -3,12 +3,14 @@
  * the plugin owns, and the selector the stylesheet hooks into.
  *
  * Everything here is derived from the audit recorded in
- * `docs/DEVELOPMENT-PLAN.md` §4 — in particular the two chat seams the
+ * `docs/DEVELOPMENT-PLAN.md` §4 — in particular the three chat seams the
  * stylesheets hook into: {@link BUBBLE_SELECTOR}, the semantic marker the
  * shipped chat UI puts on a manual user message bubble
- * (`dsh-client-ui-chat/src/client/chat/UserContent.tsx`), and
+ * (`dsh-client-ui-chat/src/client/chat/UserContent.tsx`),
  * {@link QUESTION_REPLY_SELECTOR}, the answered confirmation-flow bubble
- * (`dsh-client-ui-user-questions/src/.../QuestionReplyView.tsx`).
+ * (`dsh-client-ui-user-questions/src/.../QuestionReplyView.tsx`), and
+ * {@link GOAL_COMMAND_BUBBLE_SELECTOR}, the `/goal` command echo bubble
+ * (`dsh-client-ui-goal/src/client/GoalCommandInputView.tsx`).
  */
 
 /** npm package name. */
@@ -164,6 +166,42 @@ export const BUBBLE_CSS = `${BUBBLE_SELECTOR}{background-color:var(${VAR_BUBBLE_
  * removed by the same disposer (see `style-tag.ts`).
  */
 export const QUESTION_REPLY_CSS = `${QUESTION_REPLY_SELECTOR}{background-color:var(${VAR_BUBBLE_BG}, var(--dsw-specific-bubble));color:var(${VAR_BUBBLE_FG}, var(--dsw-alias-label-primary))}`
+
+/**
+ * Selector for the `/goal` command echo bubble. DSH renders `/goal …` as a
+ * `command-input` chat node through `dsh-client-ui-goal`'s
+ * `GoalCommandInputView`, not through `UserMessageBubble`.
+ *
+ * Structure verified in DSH 0.3.0-rc.4 (first-party TSX, children order fixed
+ * by the renderer):
+ *
+ * ```
+ * div[data-command-input]                    ← right-aligned group, no paint
+ *   └─ div.stack                             ← width limiter, no paint
+ *      └─ div.bubble                         ← ★ the real painted bubble
+ * ```
+ *
+ * The bubble reads the same `--dsw-specific-bubble` /
+ * `--dsw-alias-label-primary` tokens as a manual message, but the renderer
+ * never adds `data-message-bubble` to it. The selector therefore anchors on
+ * the literal `data-command-input` marker plus the static two-step hierarchy,
+ * never on a CSS-module hash class. Its specificity (0,1,2) out-weighs the
+ * host's single-class `.bubble` rule (0,1,0), so it wins regardless of
+ * stylesheet order. If the host inserts a wrapper the chain stops matching and
+ * the echo simply keeps its native colour.
+ *
+ * Installed as its own `cealum-tint/goal-command.css` tag, so a future host
+ * DOM change can retire this rule without touching {@link BUBBLE_CSS} or
+ * {@link QUESTION_REPLY_CSS}.
+ */
+export const GOAL_COMMAND_BUBBLE_SELECTOR = '[data-command-input] > div > div'
+
+/**
+ * The `/goal` command echo rule: byte-for-byte the same declaration block and
+ * fallbacks as {@link BUBBLE_CSS}, so the echo bubble follows the same custom
+ * background, auto/explicit text colour, and light/dark theme fallbacks.
+ */
+export const GOAL_COMMAND_BUBBLE_CSS = `${GOAL_COMMAND_BUBBLE_SELECTOR}{background-color:var(${VAR_BUBBLE_BG}, var(--dsw-specific-bubble));color:var(${VAR_BUBBLE_FG}, var(--dsw-alias-label-primary))}`
 
 /**
  * The composer-tint stylesheet: the *typing area* takes a quiet wash of its
