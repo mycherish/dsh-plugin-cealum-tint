@@ -186,6 +186,8 @@ Prism / Canvas*、错拼变体 *Caelum Tint*、以及 *User Message Color*；这
   AA/AAA 实时读数。
 - **确认回复**——对 AI 确认问题（询问卡片）提交的回答与手动消息使用
   完全相同的自定义气泡颜色；未回答的卡片、AI 回复、审批卡片一律原样。
+- **`/goal` 命令回显**——对话里回显的 `/goal …` 气泡与手动消息使用同一
+  自定义气泡色；目标状态条与轮次触发通知保持原生样式。
 - **输入区着色**——你打字的卡片会叠加一层半透明色与配套描边，画在宿主
   自己的输入框底色之上，两套主题都保留原有质感。可跟随气泡颜色，也可
   单独指定；暗色主题使用更强的混合比例（同样的 alpha 叠在近黑底色上等于
@@ -208,7 +210,7 @@ Prism / Canvas*、错拼变体 *Caelum Tint*、以及 *User Message Color*；这
 
 - **Host** 侧只拥有一件事：`cealum-tint` 配置命名空间（五个 `.volatile()`
   字段：`enabled`、`preset`、`bubbleColor`、`textMode`、`textColor`）；
-- **Client** 侧注入两张样式表——
+- **Client** 侧注入气泡着色样式表——
 
   ```css
   /* 手动用户消息 */
@@ -222,11 +224,19 @@ Prism / Canvas*、错拼变体 *Caelum Tint*、以及 *User Message Color*；这
     background-color:var(--cealum-tint-user-bg, var(--dsw-specific-bubble));
     color:var(--cealum-tint-user-fg, var(--dsw-alias-label-primary));
   }
+
+  /* /goal 命令回显气泡 */
+  [data-command-input] > div > div{
+    background-color:var(--cealum-tint-user-bg, var(--dsw-specific-bubble));
+    color:var(--cealum-tint-user-fg, var(--dsw-alias-label-primary));
+  }
   ```
 
   外加两个挂在文档元素上的自定义属性。不做主题覆盖、不接管聊天节点、
-  不改写历史：本插件只样式化这两个聊天选择器（手动气泡与已回答的确认
-  回复气泡，声明逐字节一致），只触碰这两个以自己命名的自定义属性。
+  不改写历史：本插件只样式化三个气泡选择器（手动气泡、已回答的确认回复
+  气泡与 `/goal` 命令回显气泡，声明逐字节一致），只触碰这两个以自己命名
+  的自定义属性。目标状态卡片（`[data-goal-bar]`、`[data-turn-trigger]`）
+  不是消息气泡，保持原生样式。
 
 ## 兼容性自检
 
